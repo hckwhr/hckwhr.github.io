@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#152954">
+  <meta name="description" content="郝晨凯的个人博客，高云 FPGA 数字乐器、高云 Agent 与数字信号处理实验。">
+  <title>郝晨凯的博客 · HCK's Blog</title>
+  <link rel="icon" href="assets/star.svg">
+  <link rel="preload" as="image" href="assets/twilight.webp">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="posts.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="archive" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1.5"/><path d="M4 9v10q0 2 2 2h12q2 0 2-2V9m-11 5h6"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h5l2.5 3H20q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z"/></symbol>
+    <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.7"/><path d="m4 19 5-5 3 3 5-6 4 4"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5"/><path d="M4 21c0-9 16-9 16 0"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13z"/></symbol>
+    <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.71 1.26 3.37.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.6.23 2.77.11 3.06a4.46 4.46 0 0 1 1.19 3.1c0 4.43-2.7 5.4-5.27 5.69.42.36.78 1.06.78 2.14v3.16c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="m15 2 7 7-4 1-4 5-1 5-9-9 5-1 5-4zM3 21l5-5"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="tag" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.5" cy="17.5" rx="3.5" ry="2.8"/><ellipse cx="17.5" cy="15.5" rx="3.5" ry="2.8"/></symbol>
+  </svg>
+  <div class="landscape" aria-hidden="true"></div>
+  <header class="hero" id="top">
+    <div class="bar wrap">
+      <a href="#top" class="brand"><img src="assets/star.svg" alt="">HCK's Blog</a>
+      <nav class="glass" aria-label="主导航">
+        <a href="#top" aria-current="page"><svg><use href="#home"/></svg>首页</a>
+        <a href="#archives"><svg><use href="#archive"/></svg>归档</a>
+        <a href="#projects"><svg><use href="#folder"/></svg>项目</a>
+        <a href="#gallery"><svg><use href="#image"/></svg>相册</a>
+        <a href="#about"><svg><use href="#user"/></svg>关于</a>
+      </nav>
+      <div class="actions">
+        <a class="glass round" href="#search" aria-label="搜索文章" title="搜索文章"><svg><use href="#find"/></svg></a>
+        <button class="glass round" id="theme" aria-label="切换到浅色模式" title="切换到浅色模式"><svg><use href="#sun"/></svg></button>
+        <a class="glass round" href="https://github.com/hckwhr" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener"><svg><use href="#git"/></svg></a>
+      </div>
+    </div>
+    <div class="intro">
+      <h1>郝晨凯的博客</h1>
+      <p>用代码连接硬件，让声音有迹可循。<span class="cursor"></span></p>
+    </div>
+    <a href="#feed" class="down" aria-label="向下查看文章"><svg><use href="#down"/></svg></a>
+  </header>
+  <main class="wrap layout" id="feed">
+    <aside class="glass profile">
+      <a href="#about"><img class="avatar" src="assets/avatar.svg" alt="戴耳机的少年插画"></a>
+      <h2>郝晨凯</h2>
+      <p>@hckwhr</p>
+      <div class="stats">
+        <a href="#archives"><strong id="post-count"></strong>文章</a>
+        <a href="#categories"><strong id="category-count"></strong>分类</a>
+        <a href="#tags"><strong id="tag-count"></strong>标签</a>
+      </div>
+      <a class="github" href="https://github.com/hckwhr" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub</a>
+    </aside>
+    <section id="posts" aria-label="最新文章"></section>
+    <aside class="sidebar">
+      <a class="glass dsp" href="https://hckwhr.github.io/audio-spectrum-lab/" target="_blank" rel="noopener">
+        <h2>数字信号处理<svg><use href="#next"/></svg></h2>
+        <span>声音实验室 · 在线滤波与频谱分析</span>
+      </a>
+      <section class="glass">
+        <h2><svg><use href="#grid"/></svg>文章分类</h2>
+        <div id="category-list"></div>
+      </section>
+      <section class="glass">
+        <h2><svg><use href="#tag"/></svg>标签</h2>
+        <div id="tag-list" class="tags"></div>
+      </section>
+    </aside>
+  </main>
+  <footer>© 2026 郝晨凯 <span>·</span> Powered by GitHub Pages</footer>
+  <button class="glass round" id="player" title="播放背景音乐" aria-label="播放背景音乐" aria-pressed="false"><svg><use href="#music"/></svg></button>
+  <dialog class="glass" aria-labelledby="heading">
+    <div class="dialog-bar">
+      <h2 id="heading"></h2>
+      <button class="round" aria-label="关闭"><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="content"></div>
+  </dialog>
+</body>
+</html>
