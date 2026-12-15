@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-# 首次发布到 hckwhr 的个人 GitHub Pages。-Check 只检查本地文件。
+# 将站点和审核过的电赛源码发布到 GitHub Pages。-Check 只检查本地文件。
 param([switch]$Check)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
@@ -9,11 +9,22 @@ $site = 'https://hckwhr.github.io/'
 # 只信任本脚本所在的站点目录，不改变用户的全局 Git 设置。
 $gitOptions = @('-c', "safe.directory=$($PSScriptRoot.Replace('\', '/'))")
 $files = @(
-    '.gitignore', '.nojekyll', 'index.html', 'style.css', 'app.js', 'posts.js', 'publish.ps1',
-    'assets/avatar.svg', 'assets/star.svg', 'assets/agent.svg', 'assets/chip.webp',
-    'assets/instrument.webp', 'assets/spectrum.webp', 'assets/twilight.webp',
-    'assets/summer.webp', 'assets/moon.webp'
+    '.gitattributes', 'index.html', 'style.css', 'app.js', 'posts.js', 'liquid.js', 'publish.ps1',
+    'assets/avatar.webp', 'assets/bar.svg', 'assets/car.svg', 'assets/aurora.webp',
+    'vendor/liquid-dom/index.js', 'vendor/liquid-dom/chunk-VZK7DLTH.js',
+    'vendor/liquid-dom/LICENSE', 'projects/SHA256SUMS'
 )
+$sources = foreach ($line in Get-Content -LiteralPath 'projects/SHA256SUMS') {
+    if ($line -cnotmatch '^([a-f0-9]{64})  (projects/(24h|26h)/[a-zA-Z0-9_./ -]+\.(?:c|h|inc|s|txt|md|uvprojx|ioc))$') {
+        throw '源码清单含有未审核的路径。'
+    }
+    $path = $Matches[2]
+    $digest = $Matches[1]
+    if ($path -match '\.\.|H_demo|/models/' -or (Get-FileHash -LiteralPath $path).Hash -ne $digest) {
+        throw "文件与发布清单不符 $path"
+    }
+    $path
+}
 
 function Invoke-CheckedCommand {
     param([string]$Program, [string[]]$Arguments)
@@ -36,6 +47,7 @@ foreach ($file in $files) {
 }
 Invoke-CheckedCommand node @('--check', 'app.js')
 Invoke-CheckedCommand node @('--check', 'posts.js')
+Invoke-CheckedCommand node @('--check', 'liquid.js')
 if (-not (Test-Path -LiteralPath .git) -or (Test-Path -LiteralPath .git-auto-disable)) {
     throw '请在已初始化且允许提交的站点仓库中运行。'
 }
@@ -49,7 +61,7 @@ if ($remotes -contains 'origin') {
     }
 }
 if ($Check) {
-    Write-Host "已检查 $($files.Count) 个站点文件、JavaScript 语法、main 分支、暂存区和远程配置。"
+    Write-Host "已检查 $($files.Count) 个站点文件、$($sources.Count) 个源码文件、JavaScript 语法、main 分支、暂存区和远程配置。"
     return
 }
 Write-Host '正在核对 GitHub 账号和主页仓库…'
@@ -57,21 +69,19 @@ if ((Invoke-CheckedCommand gh @('api','user','--jq','.login')) -ne 'hckwhr') {
     throw '请在本机 GitHub CLI 中切换到 hckwhr。'
 }
 $remote = Get-GitHubInfo "repos/$repo"
-if ($remote -and ($remote.private -or $remote.full_name -ne $repo)) { throw '仓库名称或可见性不符。' }
-
-git @gitOptions rev-parse --verify --quiet HEAD | Out-Null
-if ($LASTEXITCODE -ne 0) {
-    if ($remote -and $remote.size -gt 0) { throw '远端已有内容，已停止首次发布。' }
-    Invoke-CheckedCommand git (@('add','--') + $files)
-    Invoke-CheckedCommand git @('diff','--cached','--check')
-    Invoke-CheckedCommand git @('diff','--cached','--stat')
-    Invoke-CheckedCommand git @('commit','-m','feat(site): showcase Gowin FPGA projects and link the signal processing lab')
-} elseif (Invoke-CheckedCommand git @('status','--porcelain')) {
-    throw '已有本地提交和未提交的文件，请先核对改动。'
+if (-not $remote -or $remote.private -or $remote.full_name -ne $repo -or $remotes -notcontains 'origin') {
+    throw '请核对个人主页仓库和 origin。'
+}
+$remoteHead = Invoke-CheckedCommand gh @('api',"repos/$repo/commits/main",'--jq','.sha')
+Invoke-CheckedCommand git @('merge-base','--is-ancestor',$remoteHead,'HEAD')
+Invoke-CheckedCommand git (@('add','--') + $files + $sources)
+if (Invoke-CheckedCommand git @('diff','--cached','--name-only')) {
+    # 厂商库和嵌入式源码保留原有空格及换行，已逐文件核对 SHA-256。
+    Invoke-CheckedCommand git @('diff','--cached','--check','--','.',':(exclude)projects/**',':(exclude)vendor/**')
+    Invoke-CheckedCommand git @('diff','--cached','--shortstat')
+    Invoke-CheckedCommand git @('commit','-m','feat(site): publish 26H and 24H firmware in a Liquid DOM blog')
 }
 $sha = Invoke-CheckedCommand git @('rev-parse','HEAD')
-if (-not $remote) { Invoke-CheckedCommand gh @('repo','create',$repo,'--public') }
-if ($remotes -notcontains 'origin') { Invoke-CheckedCommand git @('remote','add','origin',$url) }
 # 让本次 GitHub 操作使用已登录的 gh 账户。
 $gitOptions += @('-c','credential.https://github.com.helper=','-c','credential.https://github.com.helper=!gh auth git-credential')
 Invoke-CheckedCommand git @('push','-u','origin','main')
@@ -86,8 +96,8 @@ if (-not $pages) {
 }
 Write-Host '正在等待 GitHub Pages 发布，验证通过后会自动打开主页…'
 for ($i = 0; $i -lt 30; $i++) {
-    $page = Invoke-WebRequest -Uri $site -SkipHttpErrorCheck -TimeoutSec 15
-    if ($page.StatusCode -eq 200 -and $page.Content -match 'hckwhr.github.io/audio-spectrum-lab/') {
+    $page = Invoke-WebRequest -Uri "${site}?v=$sha" -SkipHttpErrorCheck -TimeoutSec 15
+    if ($page.StatusCode -eq 200 -and $page.Content -match 'assets/avatar.webp' -and $page.Content -match 'liquid.js') {
         Write-Host "主页已上线 $site"
         Start-Process $site
         return

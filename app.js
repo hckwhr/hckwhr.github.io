@@ -2,7 +2,7 @@ const $ = selector => document.querySelector(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const categories = [...new Set(posts.map(post => post.category))];
 const tags = [...new Set(posts.flatMap(post => post.tags))];
-const scenes = { twilight: "星落暮湖", summer: "盛夏晴空", moon: "月下山川" };
+const scenes = { aurora: "极光暮色", twilight: "星落暮湖", summer: "盛夏晴空", moon: "月下山川" };
 const dialog = $("dialog");
 const content = $("#content");
 
@@ -19,11 +19,11 @@ function setTheme(light) {
 
 function setScene(name) {
   if (!Object.hasOwn(scenes, name)) return;
-  $(".landscape").style.backgroundImage = `url("assets/${name}.webp")`;
+  $(".landscape").src = `assets/${name}.webp`;
   document.body.dataset.scene = name;
 }
 
-setScene("twilight");
+setScene("aurora");
 try {
   setTheme(localStorage.getItem("theme") === "light");
   setScene(localStorage.getItem("scene"));
@@ -54,7 +54,9 @@ $("#category-list").innerHTML = categories.map(category =>
     <span>${posts.filter(post => post.category === category).length}</span>
   </a>`).join("");
 
-$("#posts").innerHTML = posts.map(post => `
+function renderCard(post) {
+  const words = [post.summary, ...post.paragraphs, ...(post.modules || []).flat()].join("").replace(/\s/g, "").length;
+  return `
   <article class="glass post">
     <a class="cover" tabindex="-1" aria-hidden="true" href="#post/${post.id}">
       <img src="assets/${post.cover}" alt="">
@@ -63,13 +65,32 @@ $("#posts").innerHTML = posts.map(post => `
     <div class="copy">
       <h2><a href="#post/${post.id}">${post.title}</a></h2>
       ${metadata(post)}
+      <div class="tags">${tagLinks(post.tags)}</div>
       <p>${post.summary}</p>
       <div class="post-bottom">
-        <div class="tags">${tagLinks(post.tags)}</div>
-        <a class="round" href="#post/${post.id}" aria-label="阅读${post.title}">${icon("next")}</a>
+        <small>${words} 字　 |　 ${Math.ceil(words / 350)} 分钟</small>
+        <a href="#post/${post.id}" aria-label="阅读${post.title}">${icon("next")}</a>
       </div>
     </div>
-  </article>`).join("");
+  </article>`;
+}
+
+const pageSize = 6;
+const pageCount = Math.ceil(posts.length / pageSize);
+let currentPage = 1;
+function renderPage(page) {
+  currentPage = page;
+  const start = (page - 1) * pageSize;
+  $("#posts").innerHTML = posts.slice(start, start + pageSize).map(renderCard).join("");
+  const numbers = new Set([1, page - 1, page, page + 1, pageCount]);
+  let previous = 0;
+  $("#pagination").innerHTML = pageCount < 2 ? "" : [...numbers].filter(n => n > 0 && n <= pageCount).map(n => {
+    const gap = n - previous > 1 ? " … " : "";
+    previous = n;
+    return `${gap}<a href="#page/${n}" ${page === n ? 'aria-current="page"' : ""}>${n}</a>`;
+  }).join("");
+}
+renderPage(1);
 
 function list(items) {
   return items.map(post => `<a class="result" href="#post/${post.id}">
@@ -79,14 +100,22 @@ function list(items) {
 }
 
 function article(post) {
+  const source = post.source;
+  const modules = (post.modules || []).map(([name, path, description]) => `
+    <div class="module">
+      <strong>${name}</strong>
+      <a href="${source.replace("/tree/", "/blob/")}/${path}" target="_blank" rel="noopener">${path}</a>
+      <div>${description}</div>
+    </div>`).join("");
   return `<article class="reader">
     ${metadata(post)}
     <img src="assets/${post.photo || post.cover}" alt="${post.title}">
     <p>${post.summary}</p>
     ${post.paragraphs.map(p => `<p>${p}</p>`).join("")}
+    ${modules ? `<h3>模块与源码</h3>${modules}` : ""}
     <div class="tags">${tagLinks(post.tags)}</div>
     ${post.link ? `<a class="github" target="_blank" rel="noopener" href="${post.link}">${post.linkText} ${icon("next")}</a>` : ""}
-    <a class="github" target="_blank" rel="noopener" href="https://github.com/hckwhr/${post.id}">${icon("git")}查看项目源码</a>
+    ${source ? `<a class="github" target="_blank" rel="noopener" href="${source}">${icon("git")}查看项目源码</a>` : ""}
   </article>`;
 }
 
@@ -99,7 +128,8 @@ function show(title, html) {
 }
 
 function closePanel() {
-  history.replaceState(null, "", location.pathname + location.search);
+  const page = currentPage > 1 ? "#page/" + currentPage : "";
+  history.replaceState(null, "", location.pathname + location.search + page);
   dialog.close();
 }
 
@@ -111,9 +141,10 @@ function route() {
   if (page === "post" && post) {
     show(post.title, article(post));
   } else if (page === "archives") {
-    show("文章归档", list(posts));
+    const years = [...new Set(posts.map(p => p.date.slice(0, 4)))].sort().reverse();
+    show("文章归档", years.map(year => `<h3>${year} 年</h3>${list(posts.filter(p => p.date.startsWith(year)))}`).join(""));
   } else if (page === "projects") {
-    show("项目展示", list(posts) + $(".dsp").outerHTML);
+    show("项目展示", list(posts.filter(p => p.source)) + $(".dsp").outerHTML);
   } else if (page === "categories") {
     show("文章分类", $("#category-list").innerHTML);
   } else if (page === "tags") {
@@ -123,8 +154,8 @@ function route() {
   } else if (page === "category" && categories.includes(value)) {
     show(value, list(posts.filter(p => p.category === value)));
   } else if (page === "about") {
-    show("关于我", `<div class="about"><img class="avatar" src="assets/avatar.svg" alt="">
-      <h3>你好，我是郝晨凯。</h3><p>这里记录了高云 FPGA 数字乐器和开发助手两个项目。欢迎翻阅<a href="#projects">项目介绍</a>，或在 GitHub 上查看源码。</p>
+    show("关于我", `<div class="about"><img class="avatar" src="assets/avatar.webp" alt="">
+      <h3>你好，我是郝晨凯。</h3><p>这里收录了我的电赛工程、高云 FPGA 数字乐器和开发工具。欢迎翻阅<a href="#projects">项目介绍</a>，或在 GitHub 上查看源码。</p>
       <a class="github" target="_blank" rel="noopener" href="https://github.com/hckwhr">${icon("git")} hckwhr</a></div>`);
   } else if (page === "gallery") {
     show("相册 · 选择壁纸", Object.entries(scenes).map(([name, label]) =>
@@ -141,14 +172,25 @@ function route() {
   } else if (page === "search") {
     show("搜索文章", '<input type="search" aria-label="搜索文章" placeholder="搜索标题、正文或标签…"><div id="results"></div>');
     const input = $("input");
+    input.onkeydown = event => {
+      if (event.key === "Escape" && !event.isComposing) {
+        event.preventDefault();
+        closePanel();
+      }
+    };
     input.oninput = () => {
       const query = input.value.trim().toLowerCase();
       $("#results").innerHTML = list(posts.filter(p =>
-        [p.title, p.category, ...p.tags, p.summary, ...p.paragraphs].join(" ").toLowerCase().includes(query)));
+        [p.title, p.category, ...p.tags, p.summary, ...p.paragraphs, ...(p.modules || []).flat()].join(" ").toLowerCase().includes(query)));
     };
     input.oninput();
     input.focus();
+  } else if (page === "page" && Number.isInteger(+value) && +value >= 1 && +value <= pageCount) {
+    dialog.close();
+    renderPage(+value);
+    $("#feed").scrollIntoView();
   } else {
+    if (page === "top" || page === "feed") renderPage(1);
     dialog.close();
   }
 }

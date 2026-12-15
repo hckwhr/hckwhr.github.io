@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#152954">
-  <meta name="description" content="郝晨凯的个人博客，高云 FPGA 数字乐器、高云 Agent 与数字信号处理实验。">
+  <meta name="description" content="郝晨凯的个人博客，电赛 26H 与 24H 源码、高云 FPGA、Agent 与数字信号处理实验。">
   <title>郝晨凯的博客 · HCK's Blog</title>
   <link rel="icon" href="assets/star.svg">
-  <link rel="preload" as="image" href="assets/twilight.webp">
+  <link rel="preload" as="image" href="assets/aurora.webp">
   <link rel="stylesheet" href="style.css">
   <script defer src="posts.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="liquid.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -32,10 +33,10 @@
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
     <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.5" cy="17.5" rx="3.5" ry="2.8"/><ellipse cx="17.5" cy="15.5" rx="3.5" ry="2.8"/></symbol>
   </svg>
-  <div class="landscape" aria-hidden="true"></div>
+  <img class="landscape" src="assets/aurora.webp" alt="">
   <header class="hero" id="top">
     <div class="bar wrap">
-      <a href="#top" class="brand"><img src="assets/star.svg" alt="">HCK's Blog</a>
+      <a href="#top" class="brand"><img src="assets/star.svg" alt="">郝晨凯的博客</a>
       <nav class="glass" aria-label="主导航">
         <a href="#top" aria-current="page"><svg><use href="#home"/></svg>首页</a>
         <a href="#archives"><svg><use href="#archive"/></svg>归档</a>
@@ -46,18 +47,48 @@
       <div class="actions">
         <a class="glass round" href="#search" aria-label="搜索文章" title="搜索文章"><svg><use href="#find"/></svg></a>
         <button class="glass round" id="theme" aria-label="切换到浅色模式" title="切换到浅色模式"><svg><use href="#sun"/></svg></button>
+        <a class="glass round" href="#gallery" aria-label="切换壁纸" title="切换壁纸"><svg><use href="#image"/></svg></a>
         <a class="glass round" href="https://github.com/hckwhr" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener"><svg><use href="#git"/></svg></a>
       </div>
     </div>
     <div class="intro">
-      <h1>郝晨凯的博客</h1>
-      <p>用代码连接硬件，让声音有迹可循。<span class="cursor"></span></p>
+      <h1>HCK's Blog</h1>
+      <p>记录电子设计、代码与生活<span class="cursor"></span></p>
     </div>
     <a href="#feed" class="down" aria-label="向下查看文章"><svg><use href="#down"/></svg></a>
+    <svg class="waves" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
+      <path opacity=".29" d="M0 58 Q350 103 700 40 T1440 46 V110H0Z"/>
+      <path opacity=".55" d="M0 65 C310 60 480 -30 900 47 S1260 42 1440 64 V110H0Z"/>
+      <path d="M0 36 C340 68 416 127 830 68 S1270 18 1440 40 V110H0Z"/>
+    </svg>
   </header>
   <main class="wrap layout" id="feed">
-    <aside class="glass profile">
-      <a href="#about"><img class="avatar" src="assets/avatar.svg" alt="戴耳机的少年插画"></a>
+    <aside class="sidebar">
+      <section class="glass directory">
+        <h2>目录</h2>
+        <a href="#feed">全部文章</a>
+        <a href="#category/电子设计竞赛">电子设计竞赛</a>
+        <a href="#category/硬件设计">硬件设计</a>
+        <a href="#category/开发工具">开发工具</a>
+        <a href="#archives">时间线</a>
+        <a href="#gallery">相册</a>
+      </section>
+      <section class="glass">
+        <h2>分类</h2>
+        <div id="category-list"></div>
+      </section>
+      <section class="glass">
+        <h2>标签</h2>
+        <div id="tag-list" class="tags"></div>
+      </section>
+    </aside>
+    <section class="stream" aria-label="文章">
+      <div id="posts"></div>
+      <div id="pagination" aria-label="文章分页"></div>
+    </section>
+    <aside class="right">
+    <section class="glass profile">
+      <a href="#about"><img class="avatar" src="assets/avatar.webp" alt="郝晨凯的 GitHub 头像"></a>
       <h2>郝晨凯</h2>
       <p>@hckwhr</p>
       <div class="stats">
@@ -66,21 +97,11 @@
         <a href="#tags"><strong id="tag-count"></strong>标签</a>
       </div>
       <a class="github" href="https://github.com/hckwhr" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub</a>
-    </aside>
-    <section id="posts" aria-label="最新文章"></section>
-    <aside class="sidebar">
+    </section>
       <a class="glass dsp" href="https://hckwhr.github.io/audio-spectrum-lab/" target="_blank" rel="noopener">
         <h2>数字信号处理<svg><use href="#next"/></svg></h2>
         <span>声音实验室 · 在线滤波与频谱分析</span>
       </a>
-      <section class="glass">
-        <h2><svg><use href="#grid"/></svg>文章分类</h2>
-        <div id="category-list"></div>
-      </section>
-      <section class="glass">
-        <h2><svg><use href="#tag"/></svg>标签</h2>
-        <div id="tag-list" class="tags"></div>
-      </section>
     </aside>
   </main>
   <footer>© 2026 郝晨凯 <span>·</span> Powered by GitHub Pages</footer>
