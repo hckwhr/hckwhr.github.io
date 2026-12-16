@@ -91,6 +91,7 @@ function renderPage(page) {
   }).join("");
 }
 renderPage(1);
+$("#tree").innerHTML = posts.filter(p => p.source).map(p => `<a href="#post/${p.id}">${p.title}</a>`).join("");
 
 function list(items) {
   return items.map(post => `<a class="result" href="#post/${post.id}">
@@ -110,10 +111,10 @@ function article(post) {
   return `<article class="reader">
     ${metadata(post)}
     <img src="assets/${post.photo || post.cover}" alt="${post.title}">
-    <p>${post.summary}</p>
+    <h3>项目简介</h3><p>${post.summary}</p>
     ${post.paragraphs.map(p => `<p>${p}</p>`).join("")}
     ${modules ? `<h3>模块与源码</h3>${modules}` : ""}
-    <div class="tags">${tagLinks(post.tags)}</div>
+    <h3>相关链接</h3><div class="tags">${tagLinks(post.tags)}</div>
     ${post.link ? `<a class="github" target="_blank" rel="noopener" href="${post.link}">${post.linkText} ${icon("next")}</a>` : ""}
     ${source ? `<a class="github" target="_blank" rel="noopener" href="${source}">${icon("git")}查看项目源码</a>` : ""}
   </article>`;
@@ -122,6 +123,19 @@ function article(post) {
 function show(title, html) {
   $("#heading").textContent = title;
   content.innerHTML = html;
+  dialog.classList.toggle("reading", !!content.querySelector(".reader"));
+  if (dialog.classList.contains("reading")) {
+    const toc = document.createElement("aside");
+    toc.className = "toc";
+    toc.innerHTML = "<strong>本文目录</strong>";
+    for (const heading of content.querySelectorAll("h3,.module strong")) {
+      const button = document.createElement("button");
+      button.textContent = heading.textContent;
+      button.onclick = () => heading.scrollIntoView({ block: "start" });
+      toc.append(button);
+    }
+    content.prepend(toc);
+  }
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   $(".dialog-bar button").focus({ preventScroll: true });
@@ -144,7 +158,7 @@ function route() {
     const years = [...new Set(posts.map(p => p.date.slice(0, 4)))].sort().reverse();
     show("文章归档", years.map(year => `<h3>${year} 年</h3>${list(posts.filter(p => p.date.startsWith(year)))}`).join(""));
   } else if (page === "projects") {
-    show("项目展示", list(posts.filter(p => p.source)) + $(".dsp").outerHTML);
+    show("项目展示", list(posts.filter(p => p.source)) + [...document.querySelectorAll(".right .dsp")].map(a => a.outerHTML).join(""));
   } else if (page === "categories") {
     show("文章分类", $("#category-list").innerHTML);
   } else if (page === "tags") {
@@ -155,20 +169,23 @@ function route() {
     show(value, list(posts.filter(p => p.category === value)));
   } else if (page === "about") {
     show("关于我", `<div class="about"><img class="avatar" src="assets/avatar.webp" alt="">
-      <h3>你好，我是郝晨凯。</h3><p>我是中北大学大三学生。这里收录了我的电赛工程、MSPM0 开发模板、高云 FPGA 数字乐器和<a href="study/">学习资料</a>。欢迎翻阅<a href="#projects">项目介绍</a>，或在 GitHub 上查看源码。</p>
-      <a class="github" target="_blank" rel="noopener" href="https://github.com/hckwhr">${icon("git")} hckwhr</a></div>`);
+      <h3>你好，我是郝晨凯。</h3>
+      <p>我是中北大学通信工程专业的大三学生。在这里，你可以了解我做的<a href="#post/fpga-instrument">高云 FPGA 数字乐器</a>，也可以找到我整理的<a href="#projects">电赛工程和开发工具</a>、<a href="study/">学习资料</a>。</p>
+      <div class="badges"><a href="https://github.com/hckwhr" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="${$(".media-center").href}" target="_blank" rel="noopener">中北大学青年媒体中心 ↗</a></div>
+      <h3>竞赛与荣誉</h3>
+      <ul class="honors">
+        <li><time>2026</time>FPGA 嵌入式设计大赛<b>全国三等奖</b></li>
+        <li><time>2026</time>RoboCup<b>全国三等奖</b></li>
+        <li><time>2026</time>中国国际大学生创新大赛 · 主赛道<b>省级金奖</b></li>
+        <li><time>2026</time>中国国际大学生创新大赛 · 青年红色筑梦之旅赛道<b>省级银奖</b></li>
+        <li><time>2026</time>大学生电子设计竞赛<b>省二等奖</b></li>
+        <li><time>2026</time>山西省大学生数学建模竞赛<b>省二等奖</b></li>
+        <li><time>2025</time>全国大学生电子设计竞赛<b>省三等奖</b></li>
+        <li><span></span>全国大学生数学建模竞赛<b>省二等奖</b></li>
+      </ul></div>`);
   } else if (page === "gallery") {
-    show("相册 · 选择壁纸", Object.entries(scenes).map(([name, label]) =>
-      `<button class="scene" data-name="${name}" aria-pressed="${name === document.body.dataset.scene}">
-        <img src="assets/${name}.webp" alt=""><span>${label}</span>
-      </button>`).join(""));
-    for (const button of content.querySelectorAll(".scene")) {
-      button.onclick = () => {
-        setScene(button.dataset.name);
-        remember("scene", button.dataset.name);
-        closePanel();
-      };
-    }
+    openGallery();
   } else if (page === "search") {
     show("搜索文章", '<input type="search" aria-label="搜索文章" placeholder="搜索标题、正文或标签…"><div id="results"></div>');
     const input = $("input");
@@ -203,36 +220,3 @@ dialog.onclick = event => {
       event.clientY < rect.top || event.clientY > rect.bottom)) closePanel();
 };
 window.addEventListener("hashchange", route);
-route();
-
-// A quiet, repeating arpeggio. Create audio only after a user gesture.
-let audio;
-$("#player").onclick = async function () {
-  if (!audio) {
-    audio = new AudioContext();
-    const chords = [[50,57,64,66,73], [45,52,59,61,64], [47,54,61,62,69], [43,50,57,59,66]];
-    const loop = audio.createBuffer(1, audio.sampleRate * 24, audio.sampleRate);
-    const samples = loop.getChannelData(0);
-    for (let beat = 0; beat < 32; beat++) {
-      const note = chords[Math.floor(beat / 8)][[0,1,2,4,3,2,1,2][beat % 8]];
-      const hz = 440 * 2 ** ((note - 69) / 12);
-      for (let i = 0; i < 4 * audio.sampleRate; i++) {
-        const t = i / audio.sampleRate;
-        const phase = 2 * Math.PI * hz * t;
-        const amp = Math.min(1, t * 28) * Math.exp(-1.7 * t) * (1 - t / 4);
-        samples[(Math.round(beat * 0.75 * audio.sampleRate) + i) % samples.length] +=
-          0.14 * amp * (Math.sin(phase) + 0.24 * Math.sin(phase * 2.002));
-      }
-    }
-    const source = audio.createBufferSource();
-    source.buffer = loop;
-    source.loop = true;
-    source.connect(audio.destination);
-    source.start();
-  }
-  const play = this.getAttribute("aria-pressed") !== "true";
-  if (play) await audio.resume();
-  else await audio.suspend();
-  this.setAttribute("aria-pressed", String(play));
-  this.ariaLabel = this.title = play ? "暂停背景音乐" : "播放背景音乐";
-};

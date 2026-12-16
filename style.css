@@ -260,17 +260,6 @@ body { overflow-x: clip }
 .category span { margin-left: auto; color: var(--accent) }
 footer { position: relative; text-align: center; padding: 42px 0; font-size: 14px; color: var(--muted); background: var(--base) }
 footer span { padding: 0 6px }
-#player {
-  position: fixed;
-  right: 22px;
-  bottom: 24px;
-  width: 48px;
-  height: 48px;
-  color: white;
-  background: linear-gradient(135deg, #66cafaed, #477df3b5);
-}
-#player[aria-pressed="true"] { animation: pulse 1.6s ease-out infinite }
-@keyframes pulse { to { box-shadow: 0 0 0 13px #89dfff00 } from { box-shadow: 0 0 0 0 #89dfff88 } }
 dialog.glass {
   width: min(92vw, 630px);
   max-height: 85svh;
@@ -294,12 +283,6 @@ input { display: block; width: 100%; border-radius: 14px; background: var(--subt
 .reader .meta { margin-top: 0 }
 .reader .github, .about h3 { margin-top: 16px }
 .about { text-align: center }
-.scene { display: block; width: 100%; position: relative; border-radius: 16px; overflow: hidden }
-.scene + .scene { margin-top: 16px }
-.scene img { width: 100%; height: 145px }
-.scene span { position: absolute; left: 14px; bottom: 14px; background: #0c1c42b0; color: #fff; padding: 4px 13px; border-radius: 16px }
-.scene[aria-pressed="true"] { outline: 3px solid var(--accent) }
-.scene[aria-pressed="true"] span::after { content: " ✓" }
 
 
 @media (max-width: 1150px) {
@@ -353,7 +336,6 @@ input { display: block; width: 100%; border-radius: 14px; background: var(--subt
   .copy .tags a { font-size: 13px }
   .copy .tags a + a::before { margin-right: 5px }
   .post-bottom { padding-top: 9px }
-  #player { right: 12px; bottom: 15px; width: 41px; height: 41px }
   #content { padding-inline: 18px }
   .dialog-bar { padding-left: 18px }
   .result { gap: 9px }

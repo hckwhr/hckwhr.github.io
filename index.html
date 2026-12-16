@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#152954">
-  <meta name="description" content="郝晨凯的个人博客，电赛 26H 与 24H 源码、高云 FPGA、Agent 与数字信号处理实验。">
+  <meta name="description" content="郝晨凯，中北大学通信工程专业大三学生。记录电赛、FPGA 设计、RoboCup 和数学建模经历，分享嵌入式工程与数字信号处理实验。">
   <title>郝晨凯的博客 · HCK's Blog</title>
   <link rel="icon" href="assets/star.svg">
   <link rel="preload" as="image" href="assets/aurora.webp">
   <link rel="stylesheet" href="style.css">
   <script defer src="posts.js"></script>
+  <link rel="stylesheet" href="studio.css">
   <script defer src="app.js"></script>
+  <script defer src="wallpaper.js"></script>
+  <script defer src="radio.js"></script>
   <script defer src="liquid.js"></script>
 </head>
 <body>
@@ -33,7 +36,11 @@
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
     <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.5" cy="17.5" rx="3.5" ry="2.8"/><ellipse cx="17.5" cy="15.5" rx="3.5" ry="2.8"/></symbol>
   </svg>
-  <img class="landscape" src="assets/aurora.webp" alt="">
+  <div id="sky" aria-hidden="true">
+    <img class="landscape" src="assets/aurora.webp" alt="">
+    <video id="film" playsinline muted loop hidden></video>
+    <div id="stars"></div>
+  </div>
   <header class="hero" id="top">
     <div class="bar wrap">
       <a href="#top" class="brand"><img src="assets/star.svg" alt="">郝晨凯的博客</a>
@@ -53,7 +60,8 @@
     </div>
     <div class="intro">
       <h1>HCK's Blog</h1>
-      <p>记录电子设计、代码与生活<span class="cursor"></span></p>
+      <p><span id="motto">记录电子设计、代码与生活</span><span class="cursor"></span></p>
+      <a class="signature" href="#about">郝晨凯　·　中北大学通信工程　↗</a>
     </div>
     <a href="#feed" class="down" aria-label="向下查看文章"><svg><use href="#down"/></svg></a>
     <svg class="waves" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
@@ -73,7 +81,9 @@
         <a href="#category/开发模板">开发模板</a>
         <a href="study/">学习资料</a>
         <a href="#archives">时间线</a>
-        <a href="#gallery">相册</a>
+        <a href="#gallery">壁纸中心</a>
+        <a href="#about">竞赛荣誉</a>
+        <details><summary>项目索引</summary><div id="tree"></div></details>
       </section>
       <section class="glass">
         <h2>分类</h2>
@@ -92,8 +102,9 @@
     <section class="glass profile">
       <a href="#about"><img class="avatar" src="assets/avatar.webp" alt="郝晨凯的 GitHub 头像"></a>
       <h2>郝晨凯</h2>
-      <p>中北大学 · 大三学生</p>
+      <p>中北大学 · 通信工程专业 · 大三</p>
       <p>@hckwhr</p>
+      <a class="honors-link" href="#about">竞赛与荣誉　8 项　↗</a>
       <div class="stats">
         <a href="#archives"><strong id="post-count"></strong>文章</a>
         <a href="#categories"><strong id="category-count"></strong>分类</a>
@@ -101,6 +112,11 @@
       </div>
       <a class="github" href="https://github.com/hckwhr" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub</a>
     </section>
+      <a class="glass dsp media-center" href="https://nuc-ymc.com/" target="_blank" rel="noopener">
+        <h2>青年媒体中心<svg><use href="#next"/></svg></h2>
+        <span>中北大学 · 校园媒体</span>
+      </a>
+      <a class="ymc-code" href="https://github.com/hckwhr/nuc-ymc" target="_blank" rel="noopener">青年媒体中心官网项目 ↗</a>
       <a class="glass dsp" href="https://hckwhr.github.io/audio-spectrum-lab/" target="_blank" rel="noopener">
         <h2>数字信号处理<svg><use href="#next"/></svg></h2>
         <span>声音实验室 · 在线滤波与频谱分析</span>
@@ -108,7 +124,25 @@
     </aside>
   </main>
   <footer>© 2026 郝晨凯 <span>·</span> Powered by GitHub Pages</footer>
-  <button class="glass round" id="player" title="播放背景音乐" aria-label="播放背景音乐" aria-pressed="false"><svg><use href="#music"/></svg></button>
+  <section id="radio" aria-label="音乐播放器">
+    <div class="deck">
+      <button id="expand" aria-expanded="false" aria-label="展开播放器"><img id="disc" src="assets/twilight.webp" alt=""><span id="now">暮湖序曲</span></button>
+      <button id="player" aria-label="播放" class="transport"></button>
+      <button id="skip" aria-label="下一曲"><svg viewBox="0 0 24 24"><path d="m5 5 11 7-11 7zM19 5v14"/></svg></button>
+    </div>
+    <div class="console" hidden>
+      <div class="tools"><button id="stage">沉浸模式</button><button id="mode">列表循环</button><button id="fold">收起</button></div>
+      <div id="lyrics" aria-label="歌词"></div>
+      <canvas id="spectrum" width="720" height="96" aria-label="实时频谱与波形"></canvas>
+      <div class="seek"><span id="elapsed">0:00</span><input type="range" id="seek" aria-label="播放进度" value="0" step=".1"><span id="duration">0:00</span></div>
+      <div class="tools"><button id="prev">上一曲</button><label>音量<input type="range" id="volume" min="0" max="1" value=".56" step=".01"></label>
+        <button id="add-track">导入音乐</button></div>
+      <input type="file" id="tracks" accept="audio/*,.lrc,.mp3,.flac,.wav,.m4a,.ogg" multiple hidden>
+      <div id="queue"></div>
+      <small id="song-note" role="status">可同时选取歌曲和同名 LRC 歌词，仅在本机播放。</small>
+    </div>
+    <audio id="sound" preload="metadata"></audio>
+  </section>
   <dialog class="glass" aria-labelledby="heading">
     <div class="dialog-bar">
       <h2 id="heading"></h2>
