@@ -1,3 +1,2 @@
-# Preserve the original firmware encodings and line endings.
-projects/** -text
-vendor/liquid-dom/** -text
+*.js linguist-language=astro
+* text=auto eol=lf

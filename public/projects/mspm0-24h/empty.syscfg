@@ -1,0 +1,308 @@
+/**
+ * These arguments were used when this file was generated. They will be automatically applied on subsequent loads
+ * via the GUI or CLI. Run CLI with '--help' for additional information on how to override these arguments.
+ * @cliArgs --device "MSPM0G350X" --part "Default" --package "LQFP-64(PM)" --product "mspm0_sdk@2.10.00.04"
+ * @v2CliArgs --device "MSPM0G3507" --package "LQFP-64(PM)" --product "mspm0_sdk@2.10.00.04"
+ * @versions {"tool":"1.26.2+4477"}
+ */
+
+/**
+ * ==========================================================================
+ *  米醋 · 天猛星 MSPM0G3507 通用工程模板 (Micu_MSPM0_Template)
+ *  框架 = main + driver/scheduler + app/*_app + bsp/bsp_system.h
+ *  含：80MHz时钟 / SysTick 1ms / SWD / UART0控制台(DMA循环收) / 转接板4×LED / 编码电机双PWM
+ *  目标硬件：天猛星 + 米醋 M0 转接板（小车形态②）；换回裸板须把 LED 改回 PB22。
+ *  续加外设(编码器/舵机/陀螺/灰度…)按 README 追加 addInstance，引脚锁 08_M0转接板.md §四。
+ * ==========================================================================
+ */
+
+/**
+ * Import the modules used in this configuration.
+ */
+const GPIO      = scripting.addModule("/ti/driverlib/GPIO", {}, false);
+const GPIO_LEDB  = GPIO.addInstance();  /* 转接板 LED：PORTB(LED1=PB1, LED3=PB14) */
+const GPIO_LEDA  = GPIO.addInstance();  /* 转接板 LED：PORTA(LED2=PA23, LED4=PA7) */
+const GPIO_ENCA  = GPIO.addInstance();  /* 编码器 A 相 PB11/PB9（上升沿中断） */
+const GPIO_ENCB  = GPIO.addInstance();  /* 编码器 B 相 PB10/PB8（输入判方向） */
+const GPIO_ENCEN = GPIO.addInstance();  /* 编码器 TXS0102 使能 PA30/PA29 */
+const I2C      = scripting.addModule("/ti/driverlib/I2C", {}, false);
+const I2C_OLED = I2C.addInstance();      /* OLED SSD1306（I2C0, PA0/PA1）*/
+const I2C_BNO  = I2C.addInstance();      /* BNO080 陀螺（I2C1, PA16/PA17）*/
+const GPIO_BNORST = GPIO.addInstance();  /* BNO080 复位 RST（PA2）*/
+const GPIO_KEYA   = GPIO.addInstance();  /* 按键 KEY3=PA27 / KEY4=PA26（输入上拉）*/
+const GPIO_KEYB   = GPIO.addInstance();  /* 按键 KEY2=PB24（输入上拉）*/
+const SYSCTL  = scripting.addModule("/ti/driverlib/SYSCTL");
+const SYSTICK = scripting.addModule("/ti/driverlib/SYSTICK");
+const UART    = scripting.addModule("/ti/driverlib/UART", {}, false);
+const UART1   = UART.addInstance();       /* UART0 控制台（PA10/PA11, 115200, DMA 循环收）*/
+const UART_FE = UART.addInstance();       /* 鱼眼循迹 UART1（AF口: TX=PB6/RX=PA9, 115200, RX中断）*/
+const PWM     = scripting.addModule("/ti/driverlib/PWM", {}, false);
+const PWM_L   = PWM.addInstance();   /* 左编码电机 DRV8871 双 PWM（TIMG7）*/
+const PWM_R   = PWM.addInstance();   /* 右编码电机 DRV8871 双 PWM（TIMA1）*/
+
+/**
+ * Write custom configuration values to the imported modules.
+ */
+
+/* ---------- 时钟树：HFXT 40MHz(PA5/PA6) → SYSPLL(×4/÷... ) → MCLK 80MHz ---------- */
+const divider9       = system.clockTree["UDIV"];
+divider9.divideValue = 2;
+
+const gate7  = system.clockTree["MFCLKGATE"];
+gate7.enable = true;
+
+const gate8  = system.clockTree["MFPCLKGATE"];
+gate8.enable = true;
+
+const multiplier2         = system.clockTree["PLL_QDIV"];
+multiplier2.multiplyValue = 4;
+
+const mux4       = system.clockTree["EXHFMUX"];
+mux4.inputSelect = "EXHFMUX_XTAL";
+
+const mux8       = system.clockTree["HSCLKMUX"];
+mux8.inputSelect = "HSCLKMUX_SYSPLL0";
+
+const mux12       = system.clockTree["SYSPLLMUX"];
+mux12.inputSelect = "zSYSPLLMUX_HFCLK";
+
+const pinFunction4                        = system.clockTree["HFXT"];
+pinFunction4.enable                       = true;
+pinFunction4.inputFreq                    = 40;
+pinFunction4.HFXTStartup                  = 100;
+pinFunction4.HFCLKMonitor                 = true;
+pinFunction4.peripheral.$assign           = "SYSCTL";
+pinFunction4.peripheral.hfxInPin.$assign  = "PA5";
+pinFunction4.peripheral.hfxOutPin.$assign = "PA6";
+
+/* ---------- 调试：板载 DEBUGSS SWD（XDS110 接 PA19=SWDIO / PA20=SWCLK） ---------- */
+const Board = scripting.addModule("/ti/driverlib/Board", {}, false);
+
+/* ---------- LED（米醋 M0 转接板，08_M0转接板.md §四：低电平点亮）----------
+ * LED1=PB1 / LED2=PA23 / LED3=PB14 / LED4=PA7，clearPins=亮 / setPins=灭。
+ * 跨两个端口，故分 GPIO_LEDB(PORTB) / GPIO_LEDA(PORTA) 两个实例。
+ * 初始 SET=高=灭（低有效，上电全灭）。
+ * 注：换回天猛星裸板时，改用板载唯一用户 LED = PB22（高电平点亮）。            */
+GPIO_LEDB.$name                          = "LED_PORTB";
+GPIO_LEDB.port                           = "PORTB";
+GPIO_LEDB.associatedPins.create(2);
+GPIO_LEDB.associatedPins[0].$name        = "LED1";
+GPIO_LEDB.associatedPins[0].initialValue = "SET";
+GPIO_LEDB.associatedPins[0].pin.$assign  = "PB1";
+GPIO_LEDB.associatedPins[1].$name        = "LED3";
+GPIO_LEDB.associatedPins[1].initialValue = "SET";
+GPIO_LEDB.associatedPins[1].pin.$assign  = "PB14";
+
+GPIO_LEDA.$name                          = "LED_PORTA";
+GPIO_LEDA.port                           = "PORTA";
+GPIO_LEDA.associatedPins.create(2);
+GPIO_LEDA.associatedPins[0].$name        = "LED2";
+GPIO_LEDA.associatedPins[0].initialValue = "SET";
+GPIO_LEDA.associatedPins[0].pin.$assign  = "PA23";
+GPIO_LEDA.associatedPins[1].$name        = "LED4";
+GPIO_LEDA.associatedPins[1].initialValue = "SET";
+GPIO_LEDA.associatedPins[1].pin.$assign  = "PA7";
+
+/* ---------- SYSCTL：主时钟走 HFCLK=HFXT ---------- */
+SYSCTL.HSCLKSource           = "HFCLK";
+SYSCTL.forceDefaultClkConfig = true;
+SYSCTL.clockTreeEn           = true;
+SYSCTL.HFCLKSource           = "HFXT";
+SYSCTL.validateClkStatus     = true;
+
+/* ---------- SysTick：period=80000 @80MHz → 1ms 心跳（喂 scheduler 的 uwTick） ---------- */
+SYSTICK.periodEnable      = true;
+SYSTICK.interruptEnable   = true;
+SYSTICK.systickEnable     = true;
+SYSTICK.period            = 80000;
+SYSTICK.interruptPriority = "0";
+
+/* ---------- UART0 控制台：PA10(TX)/PA11(RX) 115200，DMA 循环收 + RX 超时中断 ----------
+ * ★调 PID 波形需高波特率：速度环 5ms(200Hz)打印 "目标,实测"，9600 塞不下 → 用 115200。
+ *   VOFA+ / 串口助手务必也设 115200。生成宏 UART_0_INST / _INT_IRQN / _IRQHandler / DMA_CH0_CHAN_ID。*/
+UART1.$name                                = "UART_0";
+UART1.targetBaudRate                       = 115200;
+UART1.enableFIFO                           = true;
+UART1.rxFifoThreshold                      = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
+UART1.enableDMATX                          = false;
+UART1.interruptPriority                    = "1";
+UART1.rxTimeoutValue                       = 10;
+UART1.enabledDMARXTriggers                 = "DL_UART_DMA_INTERRUPT_RX";
+UART1.enabledInterrupts                    = ["RX_TIMEOUT_ERROR"];
+UART1.peripheral.$assign                   = "UART0";
+UART1.peripheral.rxPin.$assign             = "PA11";
+UART1.peripheral.txPin.$assign             = "PA10";
+UART1.txPinConfig.$name                    = "ti_driverlib_gpio_GPIOPinGeneric0";
+UART1.rxPinConfig.$name                    = "ti_driverlib_gpio_GPIOPinGeneric1";
+UART1.DMA_CHANNEL_RX.$name                 = "DMA_CH0";
+UART1.DMA_CHANNEL_RX.addressMode           = "f2b";
+UART1.DMA_CHANNEL_RX.srcLength             = "BYTE";
+UART1.DMA_CHANNEL_RX.dstLength             = "BYTE";
+UART1.DMA_CHANNEL_RX.configureTransferSize = true;
+UART1.DMA_CHANNEL_RX.transferMode          = "FULL_CH_REPEAT_SINGLE";
+UART1.DMA_CHANNEL_RX.transferSize          = 256;
+
+/* ---------- 编码电机 PWM（DRV8871 双 PWM 单 H 桥）------------------------------
+ * 引脚/通道严格取自米醋二号「08_M0转接板.md §四」+「02_控制板.md」，勿改：
+ *   左电机 = TIMG7：C0=PB15(AIN2) / C1=PB16(AIN1)
+ *   右电机 = TIMA1：C0=PB2 (BIN2) / C1=PB3 (BIN1)
+ * DRV8871 真值表：IN1=PWM/IN2=0→正转; IN1=0/IN2=PWM→反转; 双0→滑行; 双1→刹车
+ * 用双 PWM：一路给占空比、另一路拉0，换向就交换（driver/motor.c 实现）。
+ * timerCount=999 → 占空比满量程=999(≈100%); BUSCLK(80M)/预分频4=20M, /999 ≈ 20kHz PWM。
+ *   ★分辨率 999 级(不是 100)：与 STM32 八字小车 TIM1 Period=999 逐位一致 → 速度环增益直接复用、
+ *     且消除 100 级 duty 量化导致的极限环卡顿(2026-07-14 实测速度打摆修正)。
+ * 生成宏：PWM_MOTOR_L_INST=TIMG7 / GPIO_PWM_MOTOR_L_C0_IDX / _C1_IDX（右同理）。
+ * ⚠ MSPM0 全 3.3V IO，PWM 经转接板电平转换→控制板 DRV8871；须插 M0 转接板 +12V 供电。 */
+PWM_L.$name                      = "PWM_MOTOR_L";
+PWM_L.pwmMode                    = "EDGE_ALIGN_UP";
+PWM_L.timerCount                 = 999;
+PWM_L.clockPrescale              = 4;
+PWM_L.timerStartTimer            = true;
+PWM_L.peripheral.$assign         = "TIMG7";
+PWM_L.peripheral.ccp0Pin.$assign = "PB15";
+PWM_L.peripheral.ccp1Pin.$assign = "PB16";
+PWM_L.PWM_CHANNEL_0.$name        = "ti_driverlib_pwm_PWMTimerCC0";
+PWM_L.PWM_CHANNEL_0.dutyCycle    = 0;
+PWM_L.PWM_CHANNEL_1.$name        = "ti_driverlib_pwm_PWMTimerCC1";
+PWM_L.PWM_CHANNEL_1.dutyCycle    = 0;
+PWM_L.ccp0PinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric2";
+PWM_L.ccp1PinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric3";
+
+PWM_R.$name                      = "PWM_MOTOR_R";
+PWM_R.pwmMode                    = "EDGE_ALIGN_UP";
+PWM_R.timerCount                 = 999;
+PWM_R.clockPrescale              = 4;
+PWM_R.timerStartTimer            = true;
+PWM_R.peripheral.$assign         = "TIMA1";
+PWM_R.peripheral.ccp0Pin.$assign = "PB2";
+PWM_R.peripheral.ccp1Pin.$assign = "PB3";
+PWM_R.PWM_CHANNEL_0.$name        = "ti_driverlib_pwm_PWMTimerCC2";
+PWM_R.PWM_CHANNEL_0.dutyCycle    = 0;
+PWM_R.PWM_CHANNEL_1.$name        = "ti_driverlib_pwm_PWMTimerCC3";
+PWM_R.PWM_CHANNEL_1.dutyCycle    = 0;
+PWM_R.ccp0PinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric4";
+PWM_R.ccp1PinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric5";
+
+/* ---------- 编码器（外部中断计数，08_M0转接板.md §四）------------------------------
+ * G3507 只有 TIMG8 一个硬件 QEI(已可留他用)，两轮统一走 GPIO 外部中断计数(对称,TICAR1同款)。
+ *   左：A=PB11(上升沿中断) / B=PB10(输入)     右：A=PB9(上升沿中断) / B=PB8(输入)   均 PORTB
+ *   A 相上升沿中断 → 读 B 相电平判方向(1x 解码)；ISR=GROUP1_IRQHandler(driver/encoder.c)。
+ *   使能：PA30(左)/PA29(右) 输出高 → 开 TXS0102 电平转换(OE 高有效)。
+ * ⚠ 用编码器前 EN 必须为高,否则读不到信号(08§四坑①)；若读不到,先复核 TXS0102 OE 极性。
+ * 生成宏：ENC_A_LEFT_A_PIN/ENC_A_RIGHT_A_PIN / ENC_B_* / ENC_EN_* / ENC_A_INT_IRQN(=GPIOB_INT_IRQn)。 */
+GPIO_ENCA.$name                              = "ENC_A";
+GPIO_ENCA.port                               = "PORTB";
+GPIO_ENCA.associatedPins.create(2);
+GPIO_ENCA.associatedPins[0].$name            = "LEFT_A";
+GPIO_ENCA.associatedPins[0].direction        = "INPUT";
+GPIO_ENCA.associatedPins[0].interruptEn      = true;
+GPIO_ENCA.associatedPins[0].polarity         = "RISE";
+GPIO_ENCA.associatedPins[0].interruptPriority = "1";
+GPIO_ENCA.associatedPins[0].internalResistor = "PULL_DOWN";
+GPIO_ENCA.associatedPins[0].pin.$assign      = "PB11";
+GPIO_ENCA.associatedPins[1].$name            = "RIGHT_A";
+GPIO_ENCA.associatedPins[1].direction        = "INPUT";
+GPIO_ENCA.associatedPins[1].interruptEn      = true;
+GPIO_ENCA.associatedPins[1].polarity         = "RISE";
+GPIO_ENCA.associatedPins[1].interruptPriority = "1";
+GPIO_ENCA.associatedPins[1].internalResistor = "PULL_DOWN";
+GPIO_ENCA.associatedPins[1].pin.$assign      = "PB9";
+
+GPIO_ENCB.$name                              = "ENC_B";
+GPIO_ENCB.port                               = "PORTB";
+GPIO_ENCB.associatedPins.create(2);
+GPIO_ENCB.associatedPins[0].$name            = "LEFT_B";
+GPIO_ENCB.associatedPins[0].direction        = "INPUT";
+GPIO_ENCB.associatedPins[0].internalResistor = "PULL_DOWN";
+GPIO_ENCB.associatedPins[0].pin.$assign      = "PB10";
+GPIO_ENCB.associatedPins[1].$name            = "RIGHT_B";
+GPIO_ENCB.associatedPins[1].direction        = "INPUT";
+GPIO_ENCB.associatedPins[1].internalResistor = "PULL_DOWN";
+GPIO_ENCB.associatedPins[1].pin.$assign      = "PB8";
+
+GPIO_ENCEN.$name                             = "ENC_EN";
+GPIO_ENCEN.port                              = "PORTA";
+GPIO_ENCEN.associatedPins.create(2);
+GPIO_ENCEN.associatedPins[0].$name           = "LEFT_EN";
+GPIO_ENCEN.associatedPins[0].direction       = "OUTPUT";
+GPIO_ENCEN.associatedPins[0].initialValue    = "SET";
+GPIO_ENCEN.associatedPins[0].pin.$assign     = "PA30";
+GPIO_ENCEN.associatedPins[1].$name           = "RIGHT_EN";
+GPIO_ENCEN.associatedPins[1].direction       = "OUTPUT";
+GPIO_ENCEN.associatedPins[1].initialValue    = "SET";
+GPIO_ENCEN.associatedPins[1].pin.$assign     = "PA29";
+
+/* ---------- 鱼眼循迹模块 Path Fish（UART1，08_M0转接板.md §四 / KB 07）------------------
+ * 接米醋 M0 转接板"灰度(AF)口"：AF_AD0(7脚)=PB6=UART1_TX / AF_AD1(8脚)=PA9=UART1_RX。
+ * 模块 200Hz 回传帧：'#' + 12×ASCII'0'/'1' + '!'，'1'=压线。主控只需 RX(PA9) 收；TX(PB6) 一般不用。
+ * 波特率 115200；RX 中断逐字节喂状态机(driver/fisheye.c)。生成宏：UART_FE_INST / _INT_IRQN / _IRQHandler。
+ * ⚠ 与"感为 2 线灰度"占同两脚(PA9/PB6)但功能不同(UART vs GPIO 位带)：本模板用鱼眼，勿再同接 2 线灰度。
+ * ⚠ PA9=UART1_RX / PB6=UART1_TX 均为合法 UART1 pinmux（厂家 demo 已用 PB6 做 TX）。 */
+UART_FE.$name                    = "UART_FE";
+UART_FE.targetBaudRate           = 115200;
+UART_FE.enabledInterrupts        = ["RX"];
+UART_FE.peripheral.$assign       = "UART1";
+UART_FE.peripheral.rxPin.$assign = "PA9";
+UART_FE.peripheral.txPin.$assign = "PB6";
+UART_FE.txPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric10";
+UART_FE.rxPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric11";
+
+/* ---------- OLED（SSD1306 128x32, I2C0, 08_M0转接板.md §四）----------
+ * SDA=PA0 / SCL=PA1, 400kHz; 7-bit 地址 0x3C(写地址0x78)；控制板已有 4.7k 上拉。
+ * 生成宏 I2C_OLED_INST（传给 oled 驱动 / i2c_write）。 */
+I2C_OLED.$name                     = "I2C_OLED";
+I2C_OLED.basicEnableController     = true;
+I2C_OLED.basicControllerBusSpeed   = 400000;
+I2C_OLED.advAnalogGlitchFilter     = "DISABLED";
+I2C_OLED.peripheral.$assign        = "I2C0";
+I2C_OLED.peripheral.sdaPin.$assign = "PA0";
+I2C_OLED.peripheral.sclPin.$assign = "PA1";
+I2C_OLED.sdaPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric6";
+I2C_OLED.sclPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric7";
+
+/* ---------- BNO080 陀螺（I2C1, 08_M0转接板.md §四）----------
+ * SDA=PA16 / SCL=PA17, 100kHz, 7-bit 地址 0x4A/0x4B(ADR 脚决定,代码两个都试)。
+ * RST=PA2(高=运行,低=复位); 无需 INT(SH-2 纯 I2C 轮询)。控制板已有 4.7k 上拉。
+ * 100kHz(非400k): BNO080 I2C 时钟延展重,400k+短超时会把延展误判失败丢包->回不了数据;
+ *   经 24_h STM32 工作版验证 BNO 需 100kHz(hi2c1.ClockSpeed=100000)。OLED(I2C0) 不受影响仍 400k。
+ * 生成宏 I2C_BNO_INST + BNO_RST_PORT/BNO_RST_PIN_4_PIN（驱动写死这两名）。 */
+I2C_BNO.$name                     = "I2C_BNO";
+I2C_BNO.basicEnableController     = true;
+I2C_BNO.basicControllerBusSpeed   = 100000;
+I2C_BNO.advAnalogGlitchFilter     = "DISABLED";
+I2C_BNO.peripheral.$assign        = "I2C1";
+I2C_BNO.peripheral.sdaPin.$assign = "PA16";
+I2C_BNO.peripheral.sclPin.$assign = "PA17";
+I2C_BNO.sdaPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric8";
+I2C_BNO.sclPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric9";
+
+GPIO_BNORST.$name                          = "BNO_RST";
+GPIO_BNORST.port                           = "PORTA";
+GPIO_BNORST.associatedPins[0].$name        = "PIN_4";     /* → BNO_RST_PIN_4_PIN（驱动写死）*/
+GPIO_BNORST.associatedPins[0].direction    = "OUTPUT";
+GPIO_BNORST.associatedPins[0].initialValue = "SET";       /* RST 初始高=运行 */
+GPIO_BNORST.associatedPins[0].pin.$assign  = "PA2";
+
+/* ---------- 按键 KEY2/3/4（电机验证；KEY1=NRST 复位脚不可用）----------
+ * KEY2=PB24, KEY3=PA27, KEY4=PA26；输入、内部上拉，按下=低(接 GND)。08_M0转接板.md §四。
+ * PA27/PA26 同在 PORTA、PB24 在 PORTB，故分 KEY_PA / KEY_PB 两组。
+ * 代码侧引脚在 app/keytest_app.h 硬定义(与此处一致)，此处只负责把脚配成输入上拉。 */
+GPIO_KEYA.$name                              = "KEY_PA";
+GPIO_KEYA.port                               = "PORTA";
+GPIO_KEYA.associatedPins.create(2);
+GPIO_KEYA.associatedPins[0].$name            = "KEY3";
+GPIO_KEYA.associatedPins[0].direction        = "INPUT";
+GPIO_KEYA.associatedPins[0].internalResistor = "PULL_UP";
+GPIO_KEYA.associatedPins[0].pin.$assign      = "PA27";
+GPIO_KEYA.associatedPins[1].$name            = "KEY4";
+GPIO_KEYA.associatedPins[1].direction        = "INPUT";
+GPIO_KEYA.associatedPins[1].internalResistor = "PULL_UP";
+GPIO_KEYA.associatedPins[1].pin.$assign      = "PA26";
+
+GPIO_KEYB.$name                              = "KEY_PB";
+GPIO_KEYB.port                               = "PORTB";
+GPIO_KEYB.associatedPins.create(1);
+GPIO_KEYB.associatedPins[0].$name            = "KEY2";
+GPIO_KEYB.associatedPins[0].direction        = "INPUT";
+GPIO_KEYB.associatedPins[0].internalResistor = "PULL_UP";
+GPIO_KEYB.associatedPins[0].pin.$assign      = "PB24";

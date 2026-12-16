@@ -1,0 +1,819 @@
+---
+import "@/styles/wallpaper-library.css";
+
+// 本地 Wallpaper Engine 智能壁纸库（移植自原站 wallpaper.js）
+// 挂在 MainGridLayout 布局层、Swup 容器之外：背景层注入 #wallpaper-wrapper，
+// 页面切换不重置背景与壁纸状态。localStorage 键与 IndexedDB 库名沿用原站，
+// 同域名下旧站的目录授权、收藏与上次选择可直接接续。
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<button id="tw-wall-open" type="button" aria-haspopup="dialog" title="壁纸中心">
+	<svg
+		width="18"
+		height="18"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		<rect x="3" y="3" width="18" height="18" rx="3"></rect>
+		<circle cx="9" cy="9" r="2"></circle>
+		<path d="m21 15-4.5-4.5L6 21"></path>
+	</svg>
+	壁纸
+	<span class="tw-wall-dot" aria-hidden="true"></span>
+</button>
+
+<dialog id="tw-wall-dialog" aria-labelledby="tw-wall-title">
+	<div class="tw-wall-inner">
+		<div class="tw-wall-head">
+			<h2 id="tw-wall-title">壁纸中心</h2>
+			<div class="tw-wall-tools" style="margin:0">
+				<button type="button" id="tw-wall-restore">恢复默认轮播</button>
+				<button type="button" id="tw-wall-close">关闭</button>
+			</div>
+		</div>
+		<div class="tw-wall-tools" role="tablist" aria-label="壁纸来源">
+			<button type="button" data-tw-tab="featured">精选</button>
+			<button type="button" data-tw-tab="local">本地</button>
+			<button type="button" data-tw-tab="stars">收藏</button>
+		</div>
+		<div class="tw-wall-tools" id="tw-wall-local-tools" hidden>
+			<input
+				id="tw-wall-search"
+				type="search"
+				placeholder="搜索本地壁纸标题或标签"
+				aria-label="搜索本地壁纸"
+			/>
+			<select id="tw-wall-filter" aria-label="按类型筛选">
+				<option value="all">全部</option>
+				<option value="video">视频</option>
+				<option value="image">图片</option>
+				<option value="preview">仅预览</option>
+			</select>
+			<button type="button" id="tw-wall-reconnect" class="tw-wall-accent" hidden>
+				重新连接本地壁纸库
+			</button>
+			<button type="button" id="tw-wall-rescan" hidden>重新扫描</button>
+			<button type="button" id="tw-wall-forget" hidden>忘记目录</button>
+			<span class="tw-wall-count" id="tw-wall-count" role="status"></span>
+		</div>
+		<div id="tw-wall-grid"></div>
+		<div class="tw-wall-tools">
+			<button type="button" id="tw-wall-import">导入图片或视频</button>
+			<button type="button" id="tw-wall-connect">连接 Wallpaper Engine 目录</button>
+		</div>
+		<input id="tw-wall-media" hidden type="file" accept="image/*,video/*" multiple />
+		<input id="tw-wall-folder" hidden type="file" webkitdirectory multiple />
+		<div class="tw-wall-foot">
+			<label>
+				<input type="checkbox" id="tw-wall-sound" />
+				视频原声
+			</label>
+		</div>
+		<p class="tw-wall-note" id="tw-wall-note" role="status"></p>
+	</div>
+</dialog>
+
+<script is:inline data-swup-ignore-script define:vars={{ baseUrl }}>
+	(function () {
+		if (window.__twWallpaperLibrary) return;
+		window.__twWallpaperLibrary = true;
+
+		var $ = function (sel) {
+			return document.querySelector(sel);
+		};
+		function preference(key, fallback) {
+			try {
+				var v = localStorage.getItem(key);
+				return v === null ? fallback : v;
+			} catch (e) {
+				return fallback;
+			}
+		}
+		function remember(key, value) {
+			try {
+				localStorage.setItem(key, value);
+			} catch (e) {}
+		}
+		var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		var base = (baseUrl || "/").replace(/\/?$/, "/");
+
+		/* 精选：原站暮光壁纸（素材在 public/assets/twilight/） */
+		var featured = [
+			["暮城日落", "desktopWallpaper_1.jpg"],
+			["银河之下", "desktopWallpaper_2.jpg"],
+			["极光河畔", "desktopWallpaper_3.jpg"],
+			["晚霞", "mobileWallpaper_1.jpg"],
+			["极光夜空", "mobileWallpaper_2.jpg"],
+		].map(function (pair, i) {
+			return {
+				id: "tw" + i,
+				title: pair[0],
+				url: base + "assets/twilight/" + pair[1],
+				kind: "image",
+				featured: true,
+			};
+		});
+		var library = new Map(
+			featured.map(function (w) {
+				return [w.id, w];
+			}),
+		);
+		var favorites = new Set();
+		try {
+			favorites = new Set(JSON.parse(preference("stars", "[]")));
+		} catch (e) {}
+		var activeId = null;
+		var tab = "featured";
+		var soundOn = false;
+
+		/* 背景覆盖层：注入 #wallpaper-wrapper（Swup 容器外），无则固定层兜底 */
+		var layer = document.createElement("div");
+		layer.id = "tw-custom-bg";
+		layer.hidden = true;
+		var wrapper = document.getElementById("wallpaper-wrapper");
+		if (wrapper) {
+			var dim = document.getElementById("banner-dim-container");
+			wrapper.insertBefore(layer, dim || null);
+		} else {
+			layer.classList.add("tw-custom-bg-fixed");
+			document.body.prepend(layer);
+		}
+		var mediaEl = null;
+
+		var isImage = function (name) {
+			return /\.(jpg|jpeg|png|webp|avif|gif)$/i.test(name);
+		};
+		var isMovie = function (name) {
+			return /\.(mp4|webm|m4v|mov)$/i.test(name);
+		};
+		function mediaURL(item, kind) {
+			kind = kind || "url";
+			if (!item[kind] && item.file) {
+				item[kind] = URL.createObjectURL(
+					kind === "cover" ? item.poster : item.file,
+				);
+			}
+			return item[kind];
+		}
+		/* 释放本地壁纸的 object URL，避免重扫/切换后内存泄漏 */
+		function releaseWall(w) {
+			["url", "cover"].forEach(function (kind) {
+				if (w[kind] && w[kind].indexOf("blob:") === 0)
+					URL.revokeObjectURL(w[kind]);
+				if (w.file) delete w[kind];
+			});
+		}
+
+		function note(text) {
+			var el = $("#tw-wall-note");
+			if (el) el.textContent = text;
+		}
+		function syncVideo() {
+			if (!mediaEl || mediaEl.tagName !== "VIDEO") return;
+			mediaEl.muted = !soundOn;
+			if (reduced || document.hidden) {
+				mediaEl.pause();
+			} else {
+				mediaEl.play().catch(function () {
+					soundOn = false;
+					var box = $("#tw-wall-sound");
+					if (box) box.checked = false;
+					mediaEl.muted = true;
+					mediaEl.play().catch(function () {});
+				});
+			}
+		}
+		document.addEventListener("visibilitychange", syncVideo);
+
+		function applyWall(w, auto) {
+			if (!w || w.preview) return;
+			activeId = w.id;
+			layer.replaceChildren();
+			mediaEl = null;
+			if (w.movie) {
+				var video = document.createElement("video");
+				video.loop = true;
+				video.playsInline = true;
+				video.muted = !soundOn;
+				if (w.poster) video.poster = mediaURL(w, "cover");
+				video.src = mediaURL(w);
+				video.onerror = function () {
+					if (activeId !== w.id) return;
+					restoreDefault();
+					note(
+						"浏览器无法解码该文件，已恢复默认壁纸。可尝试 H.264 MP4 或 WebM。",
+					);
+				};
+				mediaEl = video;
+				layer.append(video);
+			} else {
+				var img = document.createElement("img");
+				img.alt = "";
+				img.src = mediaURL(w);
+				img.onerror = function () {
+					if (activeId !== w.id || !w.file) return;
+					restoreDefault();
+					note("该图片无法解码，已恢复默认壁纸。");
+				};
+				mediaEl = img;
+				layer.append(img);
+			}
+			layer.hidden = false;
+			if (!auto) {
+				/* 记住上次手动选择；选精选清除本地记录，反之亦然 */
+				remember("tw-local-wall", w.file ? w.id : "");
+				remember("tw-scene", w.featured ? w.id : "");
+			}
+			syncVideo();
+			render();
+		}
+		function restoreDefault() {
+			activeId = null;
+			mediaEl = null;
+			layer.replaceChildren();
+			layer.hidden = true;
+			remember("tw-local-wall", "");
+			remember("tw-scene", "");
+			render();
+		}
+
+		/* ============ 本地壁纸库（Wallpaper Engine） ============ */
+		var LOCAL = {
+			dbName: "hck-blog",
+			store: "handles",
+			handleKey: "wallpaper-dir",
+			maxManifest: 1024 * 1024,
+			maxDepth: 4,
+			renderCap: 150,
+			previewTypes: new Set(["scene", "web", "application"]),
+			posterNames: [
+				"preview.jpg",
+				"preview.gif",
+				"preview.png",
+				"preview.webp",
+			],
+		};
+		var fsSupported = typeof window.showDirectoryPicker === "function";
+		var dirHandle = null;
+		var reconnectNeeded = false;
+		var scanning = false;
+		var localQuery = "";
+		var localKind = "all";
+
+		/* IndexedDB：只存目录句柄，失败时静默降级为会话内使用 */
+		function idb(mode, run) {
+			return new Promise(function (resolve) {
+				var request;
+				try {
+					request = indexedDB.open(LOCAL.dbName, 1);
+				} catch (e) {
+					return resolve(null);
+				}
+				request.onupgradeneeded = function () {
+					request.result.createObjectStore(LOCAL.store);
+				};
+				request.onerror = function () {
+					resolve(null);
+				};
+				request.onsuccess = function () {
+					var db = request.result;
+					try {
+						var req = run(
+							db.transaction(LOCAL.store, mode).objectStore(LOCAL.store),
+						);
+						req.onsuccess = function () {
+							db.close();
+							resolve(req.result == null ? null : req.result);
+						};
+						req.onerror = function () {
+							db.close();
+							resolve(null);
+						};
+					} catch (e) {
+						db.close();
+						resolve(null);
+					}
+				};
+			});
+		}
+		var saveHandle = function (handle) {
+			return idb("readwrite", function (store) {
+				return store.put(handle, LOCAL.handleKey);
+			});
+		};
+		var loadHandle = function () {
+			return idb("readonly", function (store) {
+				return store.get(LOCAL.handleKey);
+			});
+		};
+		var forgetHandle = function () {
+			return idb("readwrite", function (store) {
+				return store.delete(LOCAL.handleKey);
+			});
+		};
+
+		/* 由 project.json + 引用文件组装一条本地壁纸；getRef(name) 返回 File 或 null。
+		   id 用相对路径，保证重扫/换导入方式后收藏与上次选择仍能对上。 */
+		async function makeLocalWall(project, relDir, getRef) {
+			var type = String(project.type || "").toLowerCase();
+			var posterName = [
+				project.preview,
+				project.cover,
+				project.poster,
+			]
+				.concat(LOCAL.posterNames)
+				.find(function (name) {
+					return name && isImage(String(name));
+				});
+			var poster = posterName ? await getRef(String(posterName)) : null;
+			var usable =
+				!LOCAL.previewTypes.has(type) &&
+				project.file &&
+				(isMovie(String(project.file)) || isImage(String(project.file)));
+			var media = usable ? await getRef(String(project.file)) : null;
+			if (!media && !poster) return null;
+			var file = media || poster;
+			return {
+				id: "local:" + relDir,
+				title: String(
+					project.title || relDir.split("/").pop() || file.name,
+				),
+				tags: Array.isArray(project.tags) ? project.tags.join(" ") : "",
+				file: file,
+				poster: poster,
+				preview: !media,
+				movie: isMovie(file.name),
+				kind: !media
+					? "preview"
+					: isMovie(file.name)
+						? "video"
+						: "image",
+				local: true,
+			};
+		}
+
+		/* 并入扫描结果：释放已消失条目的 object URL，迁移旧版收藏 id，
+		   恢复上次选择 */
+		function mergeLocal(items, noteText) {
+			var fresh = new Map(
+				items.map(function (w) {
+					return [w.id, w];
+				}),
+			);
+			Array.from(library.values()).forEach(function (w) {
+				if (w.local && !fresh.has(w.id) && w.id !== activeId) {
+					releaseWall(w);
+					library.delete(w.id);
+				}
+			});
+			items.forEach(function (w) {
+				var old = library.get(w.id);
+				if (old && old !== w) releaseWall(old);
+				library.set(w.id, w);
+				Array.from(favorites).forEach(function (fav) {
+					if (fav !== w.id && fav.indexOf("/" + w.id.slice(6) + "/") >= 0) {
+						favorites.delete(fav);
+						favorites.add(w.id);
+					}
+				});
+			});
+			remember("stars", JSON.stringify(Array.from(favorites)));
+			var remembered = preference("tw-local-wall", "");
+			if (remembered && fresh.has(remembered))
+				applyWall(fresh.get(remembered), true);
+			tab = "local";
+			render();
+			if (noteText) note(noteText);
+		}
+		function scanNote(items) {
+			return items.length
+				? "识别到 " +
+						items.length +
+						" 项，其中 " +
+						items.filter(function (w) {
+							return w.preview;
+						}).length +
+						" 项仅有预览。"
+				: "没有找到可用媒体。请选择 431960 文件夹、单个项目目录或视频文件。";
+		}
+
+		/* 兜底：webkitdirectory 一次性文件列表（Firefox / 移动端 / 手动导入） */
+		async function scan(files) {
+			var items = [];
+			var byPath = new Map(
+				files.map(function (f) {
+					return [f.webkitRelativePath.toLowerCase(), f];
+				}),
+			);
+			var manifests = files.filter(function (f) {
+				return f.name.toLowerCase() === "project.json";
+			});
+			for (var i = 0; i < manifests.length; i++) {
+				var f = manifests[i];
+				if (f.size > LOCAL.maxManifest) continue;
+				try {
+					var project = JSON.parse(await f.text());
+					var dir = f.webkitRelativePath.slice(0, -f.name.length);
+					var relDir =
+						dir.split("/").slice(1, -1).join("/") ||
+						dir.split("/").slice(-2)[0] ||
+						f.name;
+					var getRef = (function (dirPath) {
+						return function (name) {
+							return (
+								byPath.get(
+									(
+										dirPath +
+										name.replaceAll("\\", "/").replace(/^\.\//, "")
+									).toLowerCase(),
+								) || null
+							);
+						};
+					})(dir);
+					var wall = await makeLocalWall(project, relDir, getRef);
+					if (wall) items.push(wall);
+				} catch (e) {
+					/* 单个 project.json 损坏不影响其他项目 */
+				}
+			}
+			if (!manifests.length) {
+				files.forEach(function (file) {
+					if (isMovie(file.name) || isImage(file.name)) {
+						items.push({
+							id:
+								"local:" +
+								(file.webkitRelativePath.split("/").slice(1).join("/") ||
+									file.name),
+							title: file.name,
+							tags: "",
+							file: file,
+							poster: null,
+							preview: false,
+							movie: isMovie(file.name),
+							kind: isMovie(file.name) ? "video" : "image",
+							local: true,
+						});
+					}
+				});
+			}
+			mergeLocal(items, scanNote(items));
+		}
+
+		/* 智能扫描：只递归找 project.json（找到即不再深入该项目目录），
+		   媒体按 project.json 引用的相对路径直取 */
+		async function collectProjects(dir, rel, depth, out) {
+			try {
+				var manifest = await dir.getFileHandle("project.json");
+				out.push({ dir: dir, rel: rel, manifest: manifest });
+				return;
+			} catch (e) {
+				/* 当前目录不是项目目录，继续向下找 */
+			}
+			if (depth >= LOCAL.maxDepth) return;
+			for await (var entry of dir.values()) {
+				if (entry.kind !== "directory" || entry.name.startsWith("."))
+					continue;
+				await collectProjects(
+					entry,
+					rel ? rel + "/" + entry.name : entry.name,
+					depth + 1,
+					out,
+				);
+			}
+		}
+		async function refFile(dir, name) {
+			try {
+				var current = dir;
+				var parts = name
+					.replaceAll("\\", "/")
+					.replace(/^\.\//, "")
+					.split("/")
+					.filter(Boolean);
+				for (var i = 0; i < parts.length - 1; i++)
+					current = await current.getDirectoryHandle(parts[i]);
+				return await (
+					await current.getFileHandle(parts[parts.length - 1])
+				).getFile();
+			} catch (e) {
+				return null;
+			}
+		}
+		async function scanDirectory(handle) {
+			if (scanning) return;
+			scanning = true;
+			note("正在扫描本地壁纸库…");
+			try {
+				var projects = [];
+				await collectProjects(handle, "", 0, projects);
+				var items = [];
+				for (var i = 0; i < projects.length; i++) {
+					var p = projects[i];
+					try {
+						var file = await p.manifest.getFile();
+						if (file.size > LOCAL.maxManifest) continue;
+						var project = JSON.parse(await file.text());
+						var wall = await makeLocalWall(
+							project,
+							p.rel || handle.name,
+							(function (dir) {
+								return function (name) {
+									return refFile(dir, name);
+								};
+							})(p.dir),
+						);
+						if (wall) items.push(wall);
+					} catch (e) {
+						/* 单个 project.json 损坏不影响其他项目 */
+					}
+				}
+				reconnectNeeded = false;
+				mergeLocal(items, scanNote(items) + "目录已记住，刷新后自动恢复。");
+			} catch (e) {
+				note("读取目录失败，权限可能已被收回，请重新连接本地壁纸库。");
+				reconnectNeeded = true;
+				render();
+			} finally {
+				scanning = false;
+			}
+		}
+
+		/* 首次连接：系统弹窗授权一次，句柄存 IndexedDB */
+		async function connectLibrary() {
+			try {
+				dirHandle = await window.showDirectoryPicker({
+					id: "wallpaper-engine",
+					mode: "read",
+				});
+			} catch (e) {
+				return; /* 用户取消选择 */
+			}
+			await saveHandle(dirHandle);
+			await scanDirectory(dirHandle);
+		}
+		/* 打开页面时恢复：granted 自动重扫；prompt 等用户在壁纸中心点按钮
+		   （requestPermission 必须由用户手势触发） */
+		async function restoreLibrary() {
+			if (!fsSupported) return;
+			dirHandle = await loadHandle();
+			if (!dirHandle || !dirHandle.queryPermission) return;
+			try {
+				if (
+					(await dirHandle.queryPermission({ mode: "read" })) === "granted"
+				) {
+					await scanDirectory(dirHandle);
+				} else {
+					reconnectNeeded = true;
+					render();
+				}
+			} catch (e) {
+				reconnectNeeded = true;
+				render();
+			}
+		}
+
+		/* ============ 壁纸中心 UI ============ */
+		function localVisible(w) {
+			if (localKind !== "all" && w.kind !== localKind) return false;
+			var q = localQuery.trim().toLowerCase();
+			return (
+				!q || (w.title + " " + (w.tags || "")).toLowerCase().includes(q)
+			);
+		}
+		function render() {
+			var grid = $("#tw-wall-grid");
+			if (!grid) return;
+			document
+				.querySelectorAll("[data-tw-tab]")
+				.forEach(function (b) {
+					b.setAttribute("aria-pressed", String(b.dataset.twTab === tab));
+				});
+			$("#tw-wall-local-tools").hidden = tab !== "local";
+			$("#tw-wall-reconnect").hidden = !(
+				tab === "local" &&
+				reconnectNeeded &&
+				dirHandle
+			);
+			$("#tw-wall-rescan").hidden = !(
+				tab === "local" &&
+				fsSupported &&
+				dirHandle &&
+				!reconnectNeeded
+			);
+			$("#tw-wall-forget").hidden = !(
+				tab === "local" &&
+				fsSupported &&
+				dirHandle
+			);
+			$("#tw-wall-open").classList.toggle(
+				"tw-wall-reconnect",
+				reconnectNeeded && !!dirHandle,
+			);
+			$("#tw-wall-connect").textContent = fsSupported
+				? "连接 Wallpaper Engine 目录"
+				: "扫描 Wallpaper Engine";
+
+			var all = Array.from(library.values()).sort(function (a, b) {
+				return (
+					Number(b.id.indexOf("tw") === 0) - Number(a.id.indexOf("tw") === 0)
+				);
+			});
+			var localTotal = all.filter(function (w) {
+				return w.local;
+			}).length;
+			var shown = 0;
+			var matched = 0;
+			grid.replaceChildren();
+			all.forEach(function (w) {
+				if (
+					tab === "stars"
+						? !favorites.has(w.id)
+						: (tab === "local") !== !!w.local
+				)
+					return;
+				if (tab === "local" && !localVisible(w)) return;
+				matched++;
+				if (shown >= LOCAL.renderCap) return;
+				shown++;
+				var card = document.createElement("div");
+				card.className =
+					"tw-wall-card" +
+					(w.id === activeId ? " tw-wall-active" : "") +
+					(w.preview ? " tw-wall-preview" : "");
+				var pick = document.createElement("button");
+				pick.type = "button";
+				pick.className = "tw-wall-pick";
+				pick.setAttribute("aria-pressed", String(w.id === activeId));
+				var labelText =
+					(w.preview ? "仅预览 · " : w.movie ? "视频 · " : "") + w.title;
+				pick.title = labelText;
+				if (!w.movie || w.poster) {
+					var img = new Image();
+					img.alt = "";
+					img.loading = "lazy";
+					img.decoding = "async";
+					img.src = mediaURL(w, w.poster ? "cover" : "url");
+					pick.append(img);
+				} else {
+					var glyph = document.createElement("span");
+					glyph.className = "tw-wall-glyph";
+					glyph.textContent = "▷";
+					pick.append(glyph);
+				}
+				var label = document.createElement("span");
+				label.textContent = labelText;
+				pick.append(label);
+				pick.onclick = function () {
+					if (w.preview) {
+						note(
+							"「" +
+								w.title +
+								"」是场景/网页类壁纸，浏览器无法直接运行，仅显示预览图。",
+						);
+						return;
+					}
+					applyWall(w);
+					$("#tw-wall-dialog").close();
+				};
+				var star = document.createElement("button");
+				star.type = "button";
+				star.className = "tw-wall-star";
+				star.textContent = favorites.has(w.id) ? "★" : "☆";
+				star.setAttribute(
+					"aria-label",
+					(favorites.has(w.id) ? "取消收藏 " : "收藏 ") + w.title,
+				);
+				star.onclick = function () {
+					if (favorites.has(w.id)) favorites.delete(w.id);
+					else favorites.add(w.id);
+					remember("stars", JSON.stringify(Array.from(favorites)));
+					render();
+				};
+				card.append(pick, star);
+				grid.append(card);
+			});
+			$("#tw-wall-count").textContent =
+				tab === "local" && localTotal
+					? "共 " +
+						localTotal +
+						" 项" +
+						(matched !== localTotal ? " · 符合 " + matched + " 项" : "") +
+						(matched > shown
+							? " · 仅显示前 " + shown + " 项，可搜索缩小范围"
+							: "")
+					: "";
+			if (!grid.childElementCount) {
+				var empty = document.createElement("p");
+				empty.className = "tw-wall-empty";
+				empty.textContent =
+					tab === "stars"
+						? "点星标收藏壁纸。"
+						: tab === "local" && localTotal
+							? "没有符合搜索/筛选的壁纸。"
+							: reconnectNeeded
+								? "本地壁纸库已记住，点「重新连接」确认权限即可恢复。"
+								: "选择图片、视频或壁纸目录。";
+				grid.append(empty);
+			}
+		}
+
+		var dialog = $("#tw-wall-dialog");
+		$("#tw-wall-open").onclick = function () {
+			note(
+				fsSupported
+					? "首次点「连接 Wallpaper Engine 目录」，选择 Steam 的 workshop/content/431960 文件夹并在系统弹窗中授权；之后浏览器会记住目录，刷新自动恢复。未经授权网站读不到本机文件，文件也不会上传。场景/网页类仅显示预览图。"
+					: "当前浏览器不支持目录授权记忆（建议桌面版 Chrome / Edge）：点「扫描 Wallpaper Engine」选择 Steam 的 workshop/content/431960 文件夹，刷新后需重新选择。场景/网页类仅显示预览图，文件不会上传。",
+			);
+			render();
+			if (typeof dialog.showModal === "function") dialog.showModal();
+			else dialog.setAttribute("open", "");
+		};
+		$("#tw-wall-close").onclick = function () {
+			dialog.close();
+		};
+		dialog.addEventListener("click", function (e) {
+			if (e.target === dialog) dialog.close();
+		});
+		document.querySelectorAll("[data-tw-tab]").forEach(function (b) {
+			b.onclick = function () {
+				tab = b.dataset.twTab;
+				render();
+			};
+		});
+		$("#tw-wall-restore").onclick = function () {
+			restoreDefault();
+			note("已恢复默认暮光壁纸轮播。");
+		};
+		$("#tw-wall-import").onclick = function () {
+			$("#tw-wall-media").click();
+		};
+		$("#tw-wall-media").onchange = function (e) {
+			scan(Array.from(e.target.files));
+			e.target.value = "";
+		};
+		$("#tw-wall-connect").onclick = function () {
+			if (fsSupported) connectLibrary();
+			else $("#tw-wall-folder").click();
+		};
+		$("#tw-wall-folder").onchange = function (e) {
+			scan(Array.from(e.target.files));
+			e.target.value = "";
+		};
+		$("#tw-wall-search").oninput = function (e) {
+			localQuery = e.target.value;
+			render();
+		};
+		$("#tw-wall-filter").onchange = function (e) {
+			localKind = e.target.value;
+			render();
+		};
+		$("#tw-wall-reconnect").onclick = async function () {
+			try {
+				if (
+					(await dirHandle.requestPermission({ mode: "read" })) === "granted"
+				) {
+					await scanDirectory(dirHandle);
+				} else {
+					note(
+						"未获得目录读取权限，可点「连接 Wallpaper Engine 目录」重新选择。",
+					);
+				}
+			} catch (e) {
+				note(
+					"重新连接失败，请点「连接 Wallpaper Engine 目录」重新选择。",
+				);
+			}
+		};
+		$("#tw-wall-rescan").onclick = function () {
+			scanDirectory(dirHandle);
+		};
+		$("#tw-wall-forget").onclick = async function () {
+			await forgetHandle();
+			dirHandle = null;
+			reconnectNeeded = false;
+			Array.from(library.values()).forEach(function (w) {
+				if (!w.local) return;
+				if (w.id === activeId) restoreDefault();
+				releaseWall(w);
+				library.delete(w.id);
+			});
+			render();
+			note("已忘记保存的目录，下次需重新连接授权。");
+		};
+		$("#tw-wall-sound").onchange = function (e) {
+			soundOn = e.target.checked;
+			syncVideo();
+		};
+
+		/* 恢复上次精选选择；本地选择在目录重扫后恢复 */
+		var scene = preference("tw-scene", "");
+		if (scene && library.has(scene)) applyWall(library.get(scene), true);
+		render();
+		restoreLibrary();
+	})();
+</script>
