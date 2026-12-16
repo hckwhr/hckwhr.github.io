@@ -25,6 +25,174 @@ const posts = [
     source: "https://github.com/hckwhr/hckwhr.github.io/tree/main/projects/26h"
   },
   {
+    "id": "mspm0-24h",
+    "title": "电赛 24H · MSPM0G3507 自动行驶小车",
+    "date": "2026-12-16",
+    "category": "电子设计竞赛",
+    "tags": [
+      "MSPM0G3507",
+      "CCS",
+      "鱼眼循迹"
+    ],
+    "cover": "car.svg",
+    "summary": "同一条八字赛道，直线段靠六轴陀螺仪稳定航向，圆弧段由鱼眼模块寻找黑线。这个版本用 MSPM0G3507 实现四问的路线切换。",
+    "paragraphs": [
+      "从 A 点出发时，小车先沿设定航向行驶。鱼眼模块发现黑线后，程序根据路线状态切入循弧控制。离开圆弧后，小车重新使用角度环。过点判定、题号和圈数共同决定下一段的目标。",
+      "主控板通过 I²C 读取六轴模块，通过 UART1 接收 Path Fish 数据。调度器每 5 ms 执行测速、任务控制和姿态任务。电机驱动使用 DRV8871。",
+      "在 CCS 中导入 Micu_MSPM0_24H 工程。empty.syscfg 声明了 MSPM0 SDK 2.10.00.04 和 SysConfig 1.26.2。原来的 STM32F407 与 BNO085 版本仍作为另一篇文章保留。"
+    ],
+    "modules": [
+      [
+        "路线状态机",
+        "app/mission_app.c",
+        "处理四问、过点、计圈和航向与循弧控制。"
+      ],
+      [
+        "六轴姿态",
+        "app/gyro_app.c",
+        "读取并更新角度反馈。"
+      ],
+      [
+        "鱼眼循迹",
+        "driver/fisheye.c",
+        "接收 UART1 数据，提供黑线位置。"
+      ],
+      [
+        "编码器",
+        "driver/encoder.c",
+        "对左右轮测速。"
+      ],
+      [
+        "电机",
+        "driver/motor.c",
+        "驱动双轮 PWM。"
+      ],
+      [
+        "任务调度",
+        "driver/scheduler.c",
+        "按周期运行传感器、任务和显示。"
+      ],
+      [
+        "显示",
+        "app/display_app.c",
+        "刷新题号、速度和传感器状态。"
+      ]
+    ],
+    "source": "https://github.com/hckwhr/hckwhr.github.io/tree/main/projects/mspm0-24h"
+  },
+  {
+    "id": "mspm0g3507",
+    "title": "MSPM0G3507 · Keil 开发模板",
+    "date": "2026-12-16",
+    "category": "开发模板",
+    "tags": [
+      "MSPM0G3507",
+      "Keil",
+      "SysConfig"
+    ],
+    "cover": "msp3507.svg",
+    "summary": "编码器 A、B 两相都配置为双边沿中断，程序根据发生变化的引脚和另一路的电平判断方向。模板还包含 BNO08x、灰度、OLED、串口和 PID 示例。",
+    "paragraphs": [
+      "从 main.c 开始，先调用 SYSCFG_DL_init 初始化外设，随后启动 RTT、串口、传感器、驱动和调度器。主循环反复调用 scheduler_run。",
+      "调度表中，姿态任务的周期是 5 ms，编码器与 PID 是 10 ms，灰度是 20 ms，OLED 是 100 ms。",
+      "Keil 工程在 keil 目录，目标为 LQFP-64 (PM)。模板声明 MSPM0 SDK 2.08.00.03 和 SysConfig 1.25.0。需要修改引脚时请先核对 empty.syscfg。"
+    ],
+    "modules": [
+      [
+        "外设配置",
+        "empty.syscfg",
+        "引脚、时钟、串口和 PWM 配置。"
+      ],
+      [
+        "GPIO 四倍频",
+        "driver/encoder_driver.c",
+        "编码器 A、B 两相都配置为双边沿中断，程序根据发生变化的引脚和另一路的电平判断方向。"
+      ],
+      [
+        "周期调度",
+        "app/scheduler.c",
+        "安排传感器读取与控制任务。"
+      ],
+      [
+        "姿态模块",
+        "app/bno080_app.c",
+        "读取 BNO08x 姿态数据。"
+      ],
+      [
+        "电机控制",
+        "app/pid_app.c",
+        "处理周期控制任务。"
+      ],
+      [
+        "步进电机",
+        "app/step_motor.c",
+        "封装步进驱动接口。"
+      ],
+      [
+        "显示",
+        "app/oled_app.c",
+        "刷新 OLED。"
+      ]
+    ],
+    "source": "https://github.com/hckwhr/hckwhr.github.io/tree/main/projects/mspm0g3507"
+  },
+  {
+    "id": "mspm0g3519",
+    "title": "MSPM0G3519 · Keil 开发模板",
+    "date": "2026-12-16",
+    "category": "开发模板",
+    "tags": [
+      "MSPM0G3519",
+      "Keil",
+      "SysConfig"
+    ],
+    "cover": "msp3519.svg",
+    "summary": "通过硬件正交编码器接口读取计数。移植时要同时核对 QEI 实例、轮子正方向和测速周期。模板还包含 BNO08x、灰度、OLED、串口和 PID 示例。",
+    "paragraphs": [
+      "从 main.c 开始，先调用 SYSCFG_DL_init 初始化外设，随后启动 RTT、串口、传感器、驱动和调度器。主循环反复调用 scheduler_run。",
+      "调度表中，姿态任务的周期是 5 ms，编码器与 PID 是 10 ms，灰度是 20 ms，OLED 是 100 ms。",
+      "Keil 工程在 keil 目录，目标为 LQFP-64 (PM)。模板声明 MSPM0 SDK 2.08.00.03 和 SysConfig 1.25.0。需要修改引脚时请先核对 empty.syscfg。"
+    ],
+    "modules": [
+      [
+        "外设配置",
+        "empty.syscfg",
+        "引脚、时钟、串口和 PWM 配置。"
+      ],
+      [
+        "硬件 QEI",
+        "driver/encoder_driver.c",
+        "通过硬件正交编码器接口读取计数。移植时要同时核对 QEI 实例、轮子正方向和测速周期。"
+      ],
+      [
+        "周期调度",
+        "app/scheduler.c",
+        "安排传感器读取与控制任务。"
+      ],
+      [
+        "姿态模块",
+        "app/bno080_app.c",
+        "读取 BNO08x 姿态数据。"
+      ],
+      [
+        "电机控制",
+        "app/pid_app.c",
+        "处理周期控制任务。"
+      ],
+      [
+        "步进电机",
+        "app/step_motor.c",
+        "封装步进驱动接口。"
+      ],
+      [
+        "显示",
+        "app/oled_app.c",
+        "刷新 OLED。"
+      ]
+    ],
+    "source": "https://github.com/hckwhr/hckwhr.github.io/tree/main/projects/mspm0g3519"
+  },
+  {
     id: "24h",
     title: "电赛 24H · BNO085 自动行驶小车",
     date: "2026-12-15",

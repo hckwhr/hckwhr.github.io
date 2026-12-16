@@ -341,7 +341,7 @@ input { display: block; width: 100%; border-radius: 14px; background: var(--subt
 @media (max-width: 565px) {
   .actions .round { width: 31px; height: 34px; font-size: 15px }
   nav { width: 100%; max-width: 375px; gap: 0; padding: 4px }
-  nav a { flex: 1; justify-content: center; padding: 7px 0; font-size: 14px }
+  nav a { flex: auto; white-space: nowrap; justify-content: center; padding: 7px 0; font-size: 14px }
   .layout .post { display: block; padding: 10px }
   .cover { display: block; height: 190px }
   .cover img { object-position: center 48% }

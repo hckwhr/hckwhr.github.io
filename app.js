@@ -155,7 +155,7 @@ function route() {
     show(value, list(posts.filter(p => p.category === value)));
   } else if (page === "about") {
     show("关于我", `<div class="about"><img class="avatar" src="assets/avatar.webp" alt="">
-      <h3>你好，我是郝晨凯。</h3><p>这里收录了我的电赛工程、高云 FPGA 数字乐器和开发工具。欢迎翻阅<a href="#projects">项目介绍</a>，或在 GitHub 上查看源码。</p>
+      <h3>你好，我是郝晨凯。</h3><p>我是中北大学大三学生。这里收录了我的电赛工程、MSPM0 开发模板、高云 FPGA 数字乐器和<a href="study/">学习资料</a>。欢迎翻阅<a href="#projects">项目介绍</a>，或在 GitHub 上查看源码。</p>
       <a class="github" target="_blank" rel="noopener" href="https://github.com/hckwhr">${icon("git")} hckwhr</a></div>`);
   } else if (page === "gallery") {
     show("相册 · 选择壁纸", Object.entries(scenes).map(([name, label]) =>
