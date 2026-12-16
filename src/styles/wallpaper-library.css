@@ -1,0 +1,246 @@
+/* 暮光玻璃：全屏壁纸之上的半透明玻璃卡片（原站 twilight.css 观感） */
+body.wallpaper-transparent .card-base {
+	backdrop-filter: blur(14px) saturate(1.3);
+	-webkit-backdrop-filter: blur(14px) saturate(1.3);
+	border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+/* 本地/精选壁纸覆盖层：挂在 #wallpaper-wrapper 内（Swup 容器之外），
+   位于轮播图之上、横幅标题与遮罩之下，切页不重置 */
+#tw-custom-bg {
+	position: absolute;
+	inset: 0;
+	z-index: 6;
+	overflow: hidden;
+	pointer-events: none;
+}
+#tw-custom-bg.tw-custom-bg-fixed {
+	position: fixed;
+	z-index: 0;
+}
+#tw-custom-bg img,
+#tw-custom-bg video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+	transform: scale(1.05);
+}
+#tw-custom-bg video {
+	filter: blur(var(--fullscreen-blur, var(--overlay-blur, 0px)));
+}
+
+/* 壁纸中心入口：左下玻璃按钮（布局层自带，不依赖导航配置） */
+#tw-wall-open {
+	position: fixed;
+	left: 1rem;
+	bottom: 1rem;
+	z-index: 1000;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.55rem 0.95rem;
+	border-radius: 999px;
+	border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+	background: var(--card-bg-transparent);
+	color: var(--primary);
+	font-weight: 600;
+	font-size: 0.9rem;
+	backdrop-filter: blur(18px) saturate(1.3);
+	-webkit-backdrop-filter: blur(18px) saturate(1.3);
+	box-shadow: 0 8px 28px rgb(3 18 36 / 0.25);
+	cursor: pointer;
+}
+#tw-wall-open:hover {
+	background: color-mix(in srgb, var(--primary) 16%, var(--card-bg-transparent));
+}
+#tw-wall-open .tw-wall-dot {
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 999px;
+	background: var(--primary);
+	display: none;
+}
+#tw-wall-open.tw-wall-reconnect .tw-wall-dot {
+	display: block;
+}
+
+/* 壁纸中心弹窗：暮光玻璃 */
+#tw-wall-dialog {
+	width: min(920px, 94vw);
+	max-height: 88vh;
+	margin: auto;
+	padding: 0;
+	border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+	border-radius: 1.25rem;
+	background: color-mix(in srgb, var(--card-bg) 78%, transparent);
+	color: inherit;
+	backdrop-filter: blur(22px) saturate(1.35);
+	-webkit-backdrop-filter: blur(22px) saturate(1.35);
+	box-shadow: 0 24px 70px rgb(3 18 36 / 0.4);
+}
+#tw-wall-dialog::backdrop {
+	background: rgb(3 12 26 / 0.45);
+	backdrop-filter: blur(4px);
+}
+.tw-wall-inner {
+	padding: 1.1rem 1.2rem 1.2rem;
+	overflow-y: auto;
+	max-height: 88vh;
+}
+.tw-wall-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 0.8rem;
+}
+.tw-wall-head h2 {
+	font-size: 1.25rem;
+	font-weight: 700;
+	border-left: 4px solid var(--primary);
+	padding-left: 0.65rem;
+	line-height: 1.2;
+}
+.tw-wall-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	margin-bottom: 0.7rem;
+}
+.tw-wall-tools button,
+.tw-wall-tools select,
+.tw-wall-tools input[type="search"] {
+	padding: 0.45rem 0.85rem;
+	border-radius: 999px;
+	border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+	background: color-mix(in srgb, var(--primary) 8%, transparent);
+	color: inherit;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+.tw-wall-tools input[type="search"] {
+	cursor: text;
+	min-width: min(260px, 70vw);
+}
+.tw-wall-tools button:hover {
+	background: color-mix(in srgb, var(--primary) 18%, transparent);
+	color: var(--primary);
+}
+.tw-wall-tools button[aria-pressed="true"] {
+	background: var(--primary);
+	color: white;
+	font-weight: 700;
+}
+.tw-wall-tools button.tw-wall-accent {
+	color: var(--primary);
+	font-weight: 700;
+}
+.tw-wall-count {
+	font-size: 0.85rem;
+	color: var(--content-meta);
+}
+#tw-wall-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 0.7rem;
+	margin: 0.6rem 0;
+}
+.tw-wall-card {
+	position: relative;
+	border-radius: 0.9rem;
+	overflow: hidden;
+	border: 1px solid var(--line-divider);
+	background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.tw-wall-pick {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	text-align: left;
+}
+.tw-wall-pick img,
+.tw-wall-pick .tw-wall-glyph {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+}
+.tw-wall-pick .tw-wall-glyph {
+	display: grid;
+	place-items: center;
+	font-size: 1.6rem;
+	color: var(--primary);
+}
+.tw-wall-pick span {
+	display: block;
+	padding: 0.45rem 0.6rem;
+	font-size: 0.82rem;
+	line-height: 1.35;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tw-wall-card.tw-wall-active {
+	outline: 2px solid var(--primary);
+	outline-offset: -2px;
+}
+.tw-wall-card.tw-wall-preview .tw-wall-pick {
+	cursor: default;
+	opacity: 0.75;
+}
+.tw-wall-star {
+	position: absolute;
+	top: 0.35rem;
+	right: 0.35rem;
+	width: 1.9rem;
+	height: 1.9rem;
+	border-radius: 999px;
+	border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+	background: rgb(3 18 36 / 0.45);
+	color: #ffd76a;
+	font-size: 1rem;
+	line-height: 1;
+	cursor: pointer;
+	backdrop-filter: blur(8px);
+}
+.tw-wall-note {
+	font-size: 0.87rem;
+	line-height: 1.7;
+	color: var(--content-meta);
+	margin-top: 0.6rem;
+}
+.tw-wall-empty {
+	grid-column: 1 / -1;
+	padding: 1.4rem 0.5rem;
+	text-align: center;
+	color: var(--content-meta);
+}
+.tw-wall-foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.9rem;
+	align-items: center;
+	margin-top: 0.4rem;
+	font-size: 0.9rem;
+}
+.tw-wall-foot label {
+	display: inline-flex;
+	gap: 0.4rem;
+	align-items: center;
+	cursor: pointer;
+}
+@media (max-width: 640px) {
+	#tw-wall-grid {
+		grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+	}
+	#tw-wall-open {
+		left: 0.75rem;
+		bottom: 0.75rem;
+	}
+}

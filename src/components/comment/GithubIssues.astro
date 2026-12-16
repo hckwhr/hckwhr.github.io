@@ -1,0 +1,179 @@
+---
+import { githubIssuesComment } from "@/config/commentConfig";
+
+interface Props {
+	/** 文章 slug（新站） */
+	slug: string;
+	/** 文章标题，用于匹配原站 Issue 标题「[文章] <id> · <标题>」 */
+	title?: string;
+	/** 页面路径，非文章页用它拼线程标题 */
+	path: string;
+}
+
+const { slug, title, path } = Astro.props;
+const repo = githubIssuesComment.repo;
+const threadTitle = title ? `[文章] ${slug} · ${title}` : `[页面] ${path}`;
+const pageUrl = new URL(path, Astro.site ?? "https://hckwhr.github.io").href;
+const newIssueUrl = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(threadTitle)}&body=${encodeURIComponent(pageUrl + "\n\n")}`;
+---
+
+<div class="github-issues" data-github-issues>
+	<p class="github-issues-status" role="status">正在读取 GitHub 评论…</p>
+	<div class="github-issues-list"></div>
+	<a
+		class="github-issues-btn"
+		href={newIssueUrl}
+		target="_blank"
+		rel="noopener"
+		data-github-issues-link>在 GitHub 发表评论 ↗</a
+	>
+</div>
+
+<script
+	is:inline
+	define:vars={{ repo, threadTitle, postTitle: title ?? "", pageUrl }}
+>
+	(function () {
+		var root = document.querySelector(
+			"[data-github-issues]:not([data-loaded])",
+		);
+		if (!root) return;
+		root.dataset.loaded = "1";
+		var status = root.querySelector(".github-issues-status");
+		var list = root.querySelector(".github-issues-list");
+		var btn = root.querySelector("[data-github-issues-link]");
+		var issuesUrl = "https://github.com/" + repo + "/issues";
+
+		function render(item) {
+			var el = document.createElement("article");
+			el.className = "github-issues-item";
+			var head = document.createElement("div");
+			head.className = "github-issues-head";
+			var avatarUrl = item.user && item.user.avatar_url;
+			if (avatarUrl && /^https:\/\//.test(avatarUrl)) {
+				var img = document.createElement("img");
+				img.src = avatarUrl;
+				img.alt = "";
+				img.loading = "lazy";
+				img.width = 28;
+				img.height = 28;
+				head.append(img);
+			}
+			var who = document.createElement("strong");
+			who.textContent = (item.user && item.user.login) || "GitHub 用户";
+			var when = document.createElement("time");
+			when.textContent = item.created_at
+				? new Date(item.created_at).toLocaleDateString("zh-CN")
+				: "";
+			head.append(who, when);
+			var body = document.createElement("p");
+			// 纯文本渲染，防 XSS；去掉原站写入的文章链接行
+			body.textContent = (item.body || "")
+				.replace(pageUrl, "")
+				.replace(/https:\/\/hckwhr\.github\.io\/#post\/\S+/g, "")
+				.trim();
+			el.append(head, body);
+			list.append(el);
+		}
+
+		fetch(
+			"https://api.github.com/repos/" +
+				repo +
+				"/issues?state=all&per_page=100",
+		)
+			.then(function (r) {
+				if (!r.ok) throw new Error(String(r.status));
+				return r.json();
+			})
+			.then(function (threads) {
+				// 精确匹配新线程；找不到再按标题后缀匹配原站历史线程
+				// （原站 id 与新站 slug 可能不同，标题一致即可接续）
+				var t =
+					threads.find(function (x) {
+						return !x.pull_request && x.title === threadTitle;
+					}) ||
+					(postTitle &&
+						threads.find(function (x) {
+							return (
+								!x.pull_request &&
+								x.title.endsWith("· " + postTitle)
+							);
+						}));
+				if (!t) {
+					status.textContent =
+						"还没有评论，来发表第一条吧（评论保存在 GitHub Issues）。";
+					return null;
+				}
+				btn.href = issuesUrl + "/" + Number(t.number);
+				btn.textContent = "查看讨论或回复 ↗";
+				return fetch(
+					"https://api.github.com/repos/" +
+						repo +
+						"/issues/" +
+						Number(t.number) +
+						"/comments",
+				)
+					.then(function (r) {
+						if (!r.ok) throw new Error(String(r.status));
+						return r.json();
+					})
+					.then(function (replies) {
+						var all = [t].concat(replies);
+						all.forEach(render);
+						status.textContent = "共 " + all.length + " 条评论";
+					});
+			})
+			.catch(function () {
+				status.textContent =
+					"暂时无法读取评论（GitHub API 限流或网络问题），可在 GitHub 中查看。";
+			});
+	})();
+</script>
+
+<style>
+	.github-issues-status {
+		font-size: 0.875rem;
+		color: var(--content-meta);
+		margin-bottom: 0.75rem;
+	}
+	.github-issues :global(.github-issues-list) {
+		display: grid;
+		gap: 0.75rem;
+		margin-bottom: 1rem;
+	}
+	.github-issues :global(.github-issues-item) {
+		border: 1px solid var(--line-divider);
+		border-radius: 0.75rem;
+		padding: 0.75rem 1rem;
+		background: color-mix(in srgb, var(--primary) 5%, transparent);
+	}
+	.github-issues :global(.github-issues-head) {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.4rem;
+	}
+	.github-issues :global(.github-issues-head img) {
+		border-radius: 999px;
+	}
+	.github-issues :global(.github-issues-head time) {
+		font-size: 0.8rem;
+		color: var(--content-meta);
+	}
+	.github-issues :global(.github-issues-item p) {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		line-height: 1.7;
+	}
+	.github-issues-btn {
+		display: inline-block;
+		padding: 0.5rem 1rem;
+		border-radius: 999px;
+		border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+		color: var(--primary);
+		font-weight: 600;
+	}
+	.github-issues-btn:hover {
+		background: color-mix(in srgb, var(--primary) 12%, transparent);
+	}
+</style>
