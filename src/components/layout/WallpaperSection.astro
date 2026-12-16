@@ -347,6 +347,7 @@ const wallpaperPosition = state.isFullscreenMode
 
             function startAutoPlay() {
                 stopAutoPlay();
+                if (customCovering) return;
                 if (!isCarouselEnabled()) return;
                 if (!isBannerWallpaperMode()) return;
 
@@ -401,6 +402,14 @@ const wallpaperPosition = state.isFullscreenMode
             // 事件监听
             window.addEventListener('bannerCarouselChange', function(e) {
                 e.detail && e.detail.enabled ? startAutoPlay() : stopAutoPlay();
+            });
+            // 自定义壁纸（本地/精选单张）覆盖时暂停底层轮播，恢复默认时继续
+            var customCovering = false;
+            window.addEventListener('twCustomWallpaperChange', function(e) {
+                customCovering = !!(e.detail && e.detail.active);
+                container.classList.toggle('tw-carousel-paused', customCovering);
+                if (customCovering) stopAutoPlay();
+                else if (isCarouselEnabled() && isBannerWallpaperMode()) startAutoPlay();
             });
             window.addEventListener('wallpaperModeChange', function(e) {
                 if (e.detail && (e.detail.mode === 'banner' || e.detail.mode === 'fullscreen')) {

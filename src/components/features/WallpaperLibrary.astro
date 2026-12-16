@@ -74,6 +74,17 @@ const baseUrl = import.meta.env.BASE_URL;
 				<input type="checkbox" id="tw-wall-sound" />
 				视频原声
 			</label>
+			<label class="tw-wall-slider">
+				亮度
+				<input type="range" id="tw-wall-brightness" min="50" max="130" step="1" />
+				<span id="tw-wall-brightness-val"></span>
+			</label>
+			<label class="tw-wall-slider">
+				模糊
+				<input type="range" id="tw-wall-blur" min="0" max="20" step="1" />
+				<span id="tw-wall-blur-val"></span>
+			</label>
+			<button type="button" id="tw-wall-fx-reset">重置</button>
 		</div>
 		<p class="tw-wall-note" id="tw-wall-note" role="status"></p>
 	</div>
@@ -129,6 +140,21 @@ const baseUrl = import.meta.env.BASE_URL;
 			favorites = new Set(JSON.parse(preference("stars", "[]")));
 		} catch (e) {}
 		var activeId = null;
+
+		/* 壁纸亮度/模糊（旧站功能恢复）：CSS 变量作用于精选轮播与自定义层，
+		   localStorage 持久化 */
+		function applyFx() {
+			var b = Math.min(130, Math.max(50, parseInt(preference("tw-wall-brightness", "100"), 10) || 100));
+			var bl = Math.min(20, Math.max(0, parseInt(preference("tw-wall-blur", "0"), 10) || 0));
+			document.documentElement.style.setProperty("--tw-wall-brightness", String(b / 100));
+			document.documentElement.style.setProperty("--tw-wall-blur", bl + "px");
+			var bi = $("#tw-wall-brightness"), bli = $("#tw-wall-blur");
+			if (bi) { bi.value = b; $("#tw-wall-brightness-val").textContent = b + "%"; }
+			if (bli) { bli.value = bl; $("#tw-wall-blur-val").textContent = bl + "px"; }
+		}
+		function notifyCustom(active) {
+			window.dispatchEvent(new CustomEvent("twCustomWallpaperChange", { detail: { active: active } }));
+		}
 		var tab = "featured";
 		var soundOn = false;
 
@@ -225,6 +251,7 @@ const baseUrl = import.meta.env.BASE_URL;
 				layer.append(img);
 			}
 			layer.hidden = false;
+			notifyCustom(true);
 			if (!auto) {
 				/* 记住上次手动选择；选精选清除本地记录，反之亦然 */
 				remember("tw-local-wall", w.file ? w.id : "");
@@ -238,6 +265,7 @@ const baseUrl = import.meta.env.BASE_URL;
 			mediaEl = null;
 			layer.replaceChildren();
 			layer.hidden = true;
+			notifyCustom(false);
 			remember("tw-local-wall", "");
 			remember("tw-scene", "");
 			render();
@@ -805,12 +833,26 @@ const baseUrl = import.meta.env.BASE_URL;
 			render();
 			note("已忘记保存的目录，下次需重新连接授权。");
 		};
+		$("#tw-wall-brightness").oninput = function (e) {
+			remember("tw-wall-brightness", e.target.value);
+			applyFx();
+		};
+		$("#tw-wall-blur").oninput = function (e) {
+			remember("tw-wall-blur", e.target.value);
+			applyFx();
+		};
+		$("#tw-wall-fx-reset").onclick = function () {
+			remember("tw-wall-brightness", "100");
+			remember("tw-wall-blur", "0");
+			applyFx();
+		};
 		$("#tw-wall-sound").onchange = function (e) {
 			soundOn = e.target.checked;
 			syncVideo();
 		};
 
 		/* 恢复上次精选选择；本地选择在目录重扫后恢复 */
+		applyFx();
 		var scene = preference("tw-scene", "");
 		if (scene && library.has(scene)) applyWall(library.get(scene), true);
 		render();
