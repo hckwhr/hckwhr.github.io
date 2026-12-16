@@ -7,16 +7,23 @@
   <meta name="description" content="郝晨凯，中北大学通信工程专业大三学生。记录电赛、FPGA 设计、RoboCup 和数学建模经历，分享嵌入式工程与数字信号处理实验。">
   <title>郝晨凯的博客 · HCK's Blog</title>
   <link rel="icon" href="assets/star.svg">
-  <link rel="preload" as="image" href="assets/aurora.webp">
+  <link rel="alternate" type="application/rss+xml" title="郝晨凯的博客" href="rss.xml">
+  <link rel="alternate" type="application/atom+xml" title="郝晨凯的博客" href="atom.xml">
+  <link rel="preload" as="image" imagesrcset="assets/twilight/mobileWallpaper_1.jpg 720w, assets/twilight/desktopWallpaper_1.jpg 1344w" imagesizes="100vw">
   <link rel="stylesheet" href="style.css">
   <script defer src="posts.js"></script>
   <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="twilight.css">
+  <script defer src="explore.js"></script>
   <script defer src="app.js"></script>
   <script defer src="wallpaper.js"></script>
   <script defer src="radio.js"></script>
   <script defer src="liquid.js"></script>
 </head>
-<body>
+<body data-view="banner">
+  <div id="loading" aria-hidden="true"><span>LOADING</span></div>
+  <div id="progress"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1z"/></symbol>
     <symbol id="archive" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1.5"/><path d="M4 9v10q0 2 2 2h12q2 0 2-2V9m-11 5h6"/></symbol>
@@ -37,7 +44,8 @@
     <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.5" cy="17.5" rx="3.5" ry="2.8"/><ellipse cx="17.5" cy="15.5" rx="3.5" ry="2.8"/></symbol>
   </svg>
   <div id="sky" aria-hidden="true">
-    <img class="landscape" src="assets/aurora.webp" alt="">
+    <img class="landscape" src="assets/twilight/desktopWallpaper_1.jpg" alt="" fetchpriority="high">
+    <img id="fade" alt="">
     <video id="film" playsinline muted loop hidden></video>
     <div id="stars"></div>
   </div>
@@ -45,23 +53,25 @@
     <div class="bar wrap">
       <a href="#top" class="brand"><img src="assets/star.svg" alt="">郝晨凯的博客</a>
       <nav class="glass" aria-label="主导航">
-        <a href="#top" aria-current="page"><svg><use href="#home"/></svg>首页</a>
-        <a href="#archives"><svg><use href="#archive"/></svg>归档</a>
-        <a href="#projects"><svg><use href="#folder"/></svg>项目</a>
-        <a href="study/">学习资料</a>
-        <a href="#about"><svg><use href="#user"/></svg>关于</a>
+        <a href="#top" aria-current="page">主页</a>
+        <a href="#archives">归档</a>
+        <a href="#explore" id="explore">探索</a>
+        <a href="#friends">友链</a>
+        <a href="#about">关于</a>
       </nav>
+      <div id="explore-menu" hidden></div>
       <div class="actions">
         <a class="glass round" href="#search" aria-label="搜索文章" title="搜索文章"><svg><use href="#find"/></svg></a>
+        <button class="round" id="translate" aria-label="选择语言" title="选择语言"><svg viewBox="0 0 24 24"><path d="M2 5h12M8 2v3m3 0Q10 14 2 17M5 9l6 6m1 6 5-13 5 13m-8-4h6"/></svg></button>
+        <button class="round" id="display" aria-label="外观与液态折射" title="外观与液态折射"><svg viewBox="0 0 24 24"><path d="M13 22A10 10 0 1 1 22 12C22 18 13 12 15 19Q16 22 13 22Z"/><circle cx="7" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="17" cy="10" r="1"/></svg></button>
         <button class="glass round" id="theme" aria-label="切换到浅色模式" title="切换到浅色模式"><svg><use href="#sun"/></svg></button>
         <a class="glass round" href="#gallery" aria-label="切换壁纸" title="切换壁纸"><svg><use href="#image"/></svg></a>
-        <a class="glass round" href="https://github.com/hckwhr" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener"><svg><use href="#git"/></svg></a>
+        <button class="round" id="menu" aria-label="菜单" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
       </div>
     </div>
     <div class="intro">
       <h1>HCK's Blog</h1>
       <p><span id="motto">记录电子设计、代码与生活</span><span class="cursor"></span></p>
-      <a class="signature" href="#about">郝晨凯　·　中北大学通信工程　↗</a>
     </div>
     <a href="#feed" class="down" aria-label="向下查看文章"><svg><use href="#down"/></svg></a>
     <svg class="waves" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
@@ -74,16 +84,14 @@
     <aside class="sidebar">
       <section class="glass directory">
         <h2>目录</h2>
-        <a href="#feed">全部文章</a>
-        <a href="#category/电子设计竞赛">电子设计竞赛</a>
-        <a href="#category/硬件设计">硬件设计</a>
-        <a href="#category/开发工具">开发工具</a>
-        <a href="#category/开发模板">开发模板</a>
+        <a href="#skills">技能展示</a>
+        <details><summary>文章</summary><div id="tree"></div></details>
+        <a href="#diary">日记</a>
+        <a href="#timeline">时间线</a>
+        <a href="#albums">相册</a>
+        <a href="#projects">项目展示</a>
         <a href="study/">学习资料</a>
-        <a href="#archives">时间线</a>
         <a href="#gallery">壁纸中心</a>
-        <a href="#about">竞赛荣誉</a>
-        <details><summary>项目索引</summary><div id="tree"></div></details>
       </section>
       <section class="glass">
         <h2>分类</h2>
@@ -95,10 +103,12 @@
       </section>
     </aside>
     <section class="stream" aria-label="文章">
+      <section id="page" class="glass" hidden></section>
       <div id="posts"></div>
       <div id="pagination" aria-label="文章分页"></div>
     </section>
     <aside class="right">
+    <section class="glass" id="contents" hidden></section>
     <section class="glass profile">
       <a href="#about"><img class="avatar" src="assets/avatar.webp" alt="郝晨凯的 GitHub 头像"></a>
       <h2>郝晨凯</h2>
@@ -112,6 +122,12 @@
       </div>
       <a class="github" href="https://github.com/hckwhr" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub</a>
     </section>
+      <section id="announcement" class="glass">
+        <button aria-label="关闭公告" class="round">×</button><h2>站点公告</h2>
+        <p>电赛工程、开发模板和课程资料已整理好，欢迎翻阅。</p>
+        <a href="study/">学习资料 ↗</a>　<a href="#about">关于本站</a>
+      </section>
+      <section class="glass" id="activity"></section>
       <a class="glass dsp media-center" href="https://nuc-ymc.com/" target="_blank" rel="noopener">
         <h2>青年媒体中心<svg><use href="#next"/></svg></h2>
         <span>中北大学 · 校园媒体</span>
@@ -123,7 +139,10 @@
       </a>
     </aside>
   </main>
-  <footer>© 2026 郝晨凯 <span>·</span> Powered by GitHub Pages</footer>
+  <footer><div id="age"></div>© 2026 郝晨凯 · <a href="#rss">RSS</a> / <a href="#atom">Atom</a> / <a href="sitemap.xml">Sitemap</a>
+    <br>GitHub Pages · <a href="assets/twilight/NOTICE.txt">Twilight</a></footer>
+  <button id="back-top" class="round" aria-label="返回顶部" hidden>↑</button>
+  <button id="mobile-toc" class="round" aria-label="本文目录" hidden>☷</button>
   <section id="radio" aria-label="音乐播放器">
     <div class="deck">
       <button id="expand" aria-expanded="false" aria-label="展开播放器"><img id="disc" src="assets/twilight.webp" alt=""><span id="now">暮湖序曲</span></button>
@@ -132,6 +151,7 @@
     </div>
     <div class="console" hidden>
       <div class="tools"><button id="stage">沉浸模式</button><button id="mode">列表循环</button><button id="fold">收起</button></div>
+      <div class="tools radio-extras"><button id="remote-list">在线歌单</button><button id="toggle-lyrics">隐藏歌词</button><button id="hide-radio">折叠播放器</button></div>
       <div id="lyrics" aria-label="歌词"></div>
       <canvas id="spectrum" width="720" height="96" aria-label="实时频谱与波形"></canvas>
       <div class="seek"><span id="elapsed">0:00</span><input type="range" id="seek" aria-label="播放进度" value="0" step=".1"><span id="duration">0:00</span></div>
@@ -143,6 +163,7 @@
     </div>
     <audio id="sound" preload="metadata"></audio>
   </section>
+  <button class="round" id="music-open" aria-label="展开音乐" hidden><svg><use href="#music"/></svg></button>
   <dialog class="glass" aria-labelledby="heading">
     <div class="dialog-bar">
       <h2 id="heading"></h2>

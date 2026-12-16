@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>郝晨凯的博客</title><link rel="self" href="https://hckwhr.github.io/atom.xml"/><link href="https://hckwhr.github.io/"/>
+<id>https://hckwhr.github.io/</id><updated>2026-12-16T00:00:00+08:00</updated><author><name>郝晨凯</name></author>
+<entry><title>电赛 24H · MSPM0G3507 自动行驶小车</title><id>https://hckwhr.github.io/#post/mspm0-24h</id><link href="https://hckwhr.github.io/#post/mspm0-24h"/><updated>2026-12-16T00:00:00+08:00</updated><summary>同一条八字赛道，直线段靠六轴陀螺仪稳定航向，圆弧段由鱼眼模块寻找黑线。这个版本用 MSPM0G3507 实现四问的路线切换。</summary></entry>
+<entry><title>MSPM0G3507 · Keil 开发模板</title><id>https://hckwhr.github.io/#post/mspm0g3507</id><link href="https://hckwhr.github.io/#post/mspm0g3507"/><updated>2026-12-16T00:00:00+08:00</updated><summary>编码器 A、B 两相都配置为双边沿中断，程序根据发生变化的引脚和另一路的电平判断方向。模板还包含 BNO08x、灰度、OLED、串口和 PID 示例。</summary></entry>
+<entry><title>MSPM0G3519 · Keil 开发模板</title><id>https://hckwhr.github.io/#post/mspm0g3519</id><link href="https://hckwhr.github.io/#post/mspm0g3519"/><updated>2026-12-16T00:00:00+08:00</updated><summary>通过硬件正交编码器接口读取计数。移植时要同时核对 QEI 实例、轮子正方向和测速周期。模板还包含 BNO08x、灰度、OLED、串口和 PID 示例。</summary></entry>
+<entry><title>电赛 26H · 摆杆钢球控制系统</title><id>https://hckwhr.github.io/#post/26h</id><link href="https://hckwhr.github.io/#post/26h"/><updated>2026-12-15T00:00:00+08:00</updated><summary>钢球经过目标点时，怎样判断它真的停下了？从位置、速度到摆杆角度，拆解 26H 控制板的 5 ms 闭环与折返任务。</summary></entry>
+<entry><title>电赛 24H · BNO085 自动行驶小车</title><id>https://hckwhr.github.io/#post/24h</id><link href="https://hckwhr.github.io/#post/24h"/><updated>2026-12-15T00:00:00+08:00</updated><summary>直道用航向角保持方向，弯道根据八路灰度信号循迹。结合编码器反馈和过点计数，让小车在不同路段切换控制方式。</summary></entry>
+<entry><title>高云 FPGA · 灵弦数字乐器</title><id>https://hckwhr.github.io/#post/fpga-instrument</id><link href="https://hckwhr.github.io/#post/fpga-instrument"/><updated>2026-10-24T00:00:00+08:00</updated><summary>在高云 Tang Mega 138K 上，用 12 路压力按键控制 32 个独立声部，让指尖的力度变化转化为声音。</summary></entry>
+<entry><title>高云 Agent · FPGA 开发助手</title><id>https://hckwhr.github.io/#post/gowin-fpga-toolkit</id><link href="https://hckwhr.github.io/#post/gowin-fpga-toolkit"/><updated>2026-10-24T00:00:00+08:00</updated><summary>让 AI 助手读取高云工程、运行构建，结合真实报告检查时序和引脚约束。工具包包含 MCP 服务和 Verilog 开发技能。</summary></entry>
+</feed>

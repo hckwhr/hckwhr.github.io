@@ -107,6 +107,8 @@
       if (!audio.hasAttribute("src")) {
         const song = songs[current];
         song.url ??= compose(current);
+        if (song.remote) audio.crossOrigin = "anonymous";
+        else audio.removeAttribute("crossorigin");
         audio.src = song.url;
       }
       await audio.play();
@@ -205,6 +207,42 @@
     if (!dialog.open && e.key === "Escape") expand(false);
   });
   window.addEventListener("hashchange", () => stage(false));
+  $("#toggle-lyrics").onclick = e => {
+    $("#lyrics").hidden = !$("#lyrics").hidden;
+    e.target.textContent = $("#lyrics").hidden ? "显示歌词" : "隐藏歌词";
+  };
+  $("#hide-radio").onclick = () => {
+    expand(false);
+    radio.hidden = true;
+    $("#music-open").hidden = false;
+  };
+  radio.hidden = true;
+  $("#music-open").hidden = false;
+  $("#music-open").onclick = () => {
+    radio.hidden = false;
+    $("#music-open").hidden = true;
+    expand(true);
+  };
+  $("#remote-list").onclick = () => {
+    show("在线歌单", '<label>网易云音乐公开歌单 ID<input id="list-id" inputmode="numeric" placeholder="输入数字 ID"></label><button class="github" id="fetch-list">通过 Meting 加载</button><p role="status" id="list-status"></p>');
+    $("#fetch-list").onclick = async e => {
+      const id = $("#list-id").value.trim();
+      const status = $("#list-status");
+      if (!/^\d{1,20}$/.test(id)) { status.textContent = "请输入纯数字歌单 ID"; return; }
+      e.target.disabled = true;
+      status.textContent = "正在读取公开歌单…";
+      try {
+        const response = await fetch("https://meting.spr-aachen.com/api?server=netease&type=playlist&id="+id, {signal:AbortSignal.timeout(9000)});
+        const remote = (await response.json()).filter(t=>typeof t.url === "string" && t.url.startsWith("https://"));
+        if (!remote.length) throw Error();
+        for (const t of remote) songs.push({title:String(t.name || t.title || "在线曲目"), url:t.url, remote:true});
+        playlist();
+        if (status.isConnected) closePanel();
+      } catch {
+        status.textContent="无法读取公开歌单，可以继续使用内置或本地音乐。";
+      } finally { e.target.disabled = false; }
+    };
+  };
   playlist();
   update();
   state();

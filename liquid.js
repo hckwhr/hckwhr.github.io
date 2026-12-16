@@ -6,6 +6,11 @@ async function mountGlass() {
   const { Scene, Container, Glass, WebGpuGlassCore } = await import("./vendor/liquid-dom/index.js");
   const device = await adapter.requestDevice();
   const nav = document.querySelector("nav");
+  function configure() {
+    container.blur = Number(preference("glassBlur",5));
+    container.thickness = Number(preference("refraction",18));
+    container.tint = { r: .08, g: .23, b: .42, a: Number(preference("tint",32)) / 100 };
+  }
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   const context = canvas.getContext("webgpu");
@@ -17,6 +22,7 @@ async function mountGlass() {
     blur: 5, thickness: 18, spacing: 0,
     tint: { r: 0.08, g: 0.23, b: 0.42, a: 0.32 }
   });
+  configure();
   const lens = new Glass({ cornerSmoothing: 0 });
   container.add(lens);
   scene.add(container);
@@ -29,12 +35,13 @@ async function mountGlass() {
   function paint() {
     const box = nav.getBoundingClientRect();
     const image = wallpaper.getBoundingClientRect();
+    if (!box.width || !image.width || !wallpaper.naturalWidth) return;
     const dpr = Math.min(devicePixelRatio, 2);
     const width = Math.round(box.width * dpr);
     const height = Math.round(box.height * dpr);
     const scale = Math.max(image.width / wallpaper.naturalWidth, image.height / wallpaper.naturalHeight);
     const x = (wallpaper.naturalWidth - image.width / scale) / 2 + box.left / scale;
-    const y = (wallpaper.naturalHeight - image.height / scale) / 2 + (box.top + scrollY) / scale;
+    const y = (wallpaper.naturalHeight - image.height / scale) / 2 + (box.top - image.top) / scale;
     crop.width = canvas.width = width;
     crop.height = canvas.height = height;
     ctx.drawImage(wallpaper, x, y, box.width / scale, box.height / scale, 0, 0, width, height);
@@ -56,6 +63,7 @@ async function mountGlass() {
   }
   const observer = new ResizeObserver(schedule);
   function fallback() {
+    window.removeEventListener("glasschange", refresh);
     observer.disconnect();
     wallpaper.removeEventListener("load", schedule);
     cancelAnimationFrame(frame);
@@ -63,6 +71,11 @@ async function mountGlass() {
     texture?.destroy();
     renderer.destroy();
   }
+  function refresh() {
+    configure();
+    schedule();
+  }
+  window.addEventListener("glasschange", refresh);
   device.lost.then(fallback);
   device.addEventListener("uncapturederror", fallback, { once: true });
   wallpaper.addEventListener("load", schedule);

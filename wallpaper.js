@@ -1,17 +1,24 @@
+const compact = matchMedia("(max-width: 740px)");
+const twilightSet = ["暮城日落","银河之下","极光河畔","晚霞","极光夜空"].map((title,i) => ({
+  id: "tw" + i, title, mobile: i >= 3, url: "assets/twilight/" + (i < 3 ? "desktopWallpaper_" + (i+1) : "mobileWallpaper_" + (i-2)) + ".jpg"
+}));
+function defaults() {
+  return twilightSet.filter(w => w.mobile === compact.matches);
+}
 const sky = $("#sky");
 const film = $("#film");
 const still = $(".landscape");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const library = new Map(Object.entries(scenes).map(([id, title]) =>
   [id, { id, title, url: "assets/" + id + ".webp" }]));
-function preference(key, fallback) {
-  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
-}
 let favorites = new Set();
 try { favorites = new Set(JSON.parse(preference("stars", "[]"))); } catch {}
-let active = document.body.dataset.scene;
+for (const w of twilightSet) library.set(w.id, w);
+let active = defaults()[0].id;
+const fade = $("#fade");
+let fadeTask;
 let tab = "featured";
-let shuffle = preference("cycle", "off");
+let shuffle = preference("tw-cycle", "featured");
 let moving = !reduced && preference("move", "on") === "on";
 let soundOn = false;
 let cycleTimer;
@@ -37,14 +44,22 @@ function syncMotion() {
   });
   clearTimeout(cycleTimer);
   if (run && shuffle !== "off") cycleTimer = setTimeout(() => {
-    const options = [...library.values()].filter(w => !w.preview);
+    const options = shuffle === "featured" ? defaults() : [...library.values()].filter(w => !w.preview);
     const pos = options.findIndex(w => w.id === active);
     const step = shuffle === "random" ? 1 + Math.floor(Math.random() * (options.length - 1)) : 1;
-    applyWall(options[(pos + step) % options.length]);
+    applyWall(options[(pos + step) % options.length], true);
     if ($("#walls")) drawWalls();
-  }, 30000);
+  }, shuffle === "featured" ? 3600 : 30000);
 }
-function applyWall(w) {
+function applyWall(w, auto = false) {
+  clearTimeout(fadeTask);
+  const crossfade = active !== w.id && !still.hidden && !w.movie && moving && still.naturalWidth;
+  if (crossfade) {
+    fade.src = still.src;
+    fade.style.transition = "none";
+    fade.style.opacity = "1";
+    void fade.offsetWidth;
+  }
   active = w.id;
   film.pause();
   film.hidden = !w.movie;
@@ -60,10 +75,22 @@ function applyWall(w) {
     still.src = mediaURL(w);
     document.body.dataset.scene = "local";
   } else {
-    setScene(w.id);
-    remember("scene", w.id);
+    still.src = w.url;
+    document.body.dataset.scene = w.id;
+    if (!auto) remember("tw-scene", w.id);
   }
-  film.load();
+  if (film.hasAttribute("src") || film.currentSrc) film.load();
+  function reveal() {
+    if (active !== w.id) return;
+    clearTimeout(fadeTask);
+    fade.style.transition = "opacity 1.15s ease";
+    fade.style.opacity = "0";
+    still.getAnimations().forEach(a => { a.currentTime = 0; });
+  }
+  if (crossfade) {
+    still.decode().then(reveal, reveal);
+    fadeTask = setTimeout(reveal, 1700);
+  } else fade.style.opacity = "0";
   syncMotion();
 }
 function wallError() {
@@ -113,7 +140,7 @@ function drawWalls() {
   const grid = $("#walls");
   grid.replaceChildren();
   for (const b of content.querySelectorAll("[data-tab]")) b.setAttribute("aria-pressed", b.dataset.tab === tab);
-  for (const w of library.values()) {
+  for (const w of [...library.values()].sort((a,b) => Number(b.id.startsWith("tw")) - Number(a.id.startsWith("tw")))) {
     if (tab === "stars" ? !favorites.has(w.id) : (tab === "local") !== !!w.file) continue;
     const card = document.createElement("div");
     card.className = "wall";
@@ -133,6 +160,8 @@ function drawWalls() {
     }
     pick.append(label);
     pick.onclick = () => {
+      shuffle = "off";
+      remember("tw-cycle", shuffle);
       if (document.body.dataset.view === "plain") setView("full");
       applyWall(w);
       closePanel();
@@ -154,18 +183,19 @@ function drawWalls() {
 
 function setView(view) {
   document.body.dataset.view = view;
-  remember("view", view);
+  remember("tw-view", view);
   syncMotion();
 }
 function openGallery() {
   show("壁纸中心", [
+    '<div class="tools modes"><button data-view="banner">横幅壁纸</button><button data-view="full">全屏壁纸</button><button data-view="plain">纯色背景</button></div>',
     '<div class="tools"><button data-tab="featured">精选</button><button data-tab="local">本地</button><button data-tab="stars">收藏</button></div>',
     '<div id="walls"></div>',
     '<div class="tools"><button id="import">导入图片或视频</button><button id="scan">扫描 Wallpaper Engine</button></div>',
     '<input id="media" hidden type="file" accept="image/*,video/*" multiple><input id="folder-input" type="file" webkitdirectory multiple hidden>',
     '<p id="wall-note" role="status">选择 Steam 的 workshop/content/431960 文件夹。场景包仅显示预览。本地文件只在本页使用，刷新后需重选。</p>',
     '<div class="controls"><label>背景<select id="view"><option value="full">全屏固定</option><option value="banner">横幅</option><option value="plain">纯色</option></select></label>',
-    '<label>轮播<select id="cycle"><option value="off">关闭</option><option value="next">顺序 · 30 秒</option><option value="random">随机 · 30 秒</option></select></label>',
+    '<label>轮播<select id="cycle"><option value="featured">暮光 · 3.6 秒</option><option value="off">关闭</option><option value="next">顺序 · 30 秒</option><option value="random">随机 · 30 秒</option></select></label>',
     '<label>亮度<input id="brightness" type="range" min="25" max="120"></label><label>模糊<input id="blur" type="range" min="0" max="20"></label>',
     '<label><input type="checkbox" id="move">动态效果</label><label><input type="checkbox" id="video-sound">视频原声</label></div>'
   ].join(""));
@@ -177,17 +207,21 @@ function openGallery() {
       event.target.value = "";
     };
   }
+  for (const button of content.querySelectorAll("[data-view]")) {
+    button.setAttribute("aria-pressed",button.dataset.view === document.body.dataset.view);
+    button.onclick = () => { setView(button.dataset.view); closePanel(); };
+  }
   $("#view").value = document.body.dataset.view;
   $("#view").onchange = e => setView(e.target.value);
   $("#cycle").value = shuffle;
-  $("#cycle").onchange = e => { shuffle = e.target.value; remember("cycle", shuffle); syncMotion(); };
+  $("#cycle").onchange = e => { shuffle = e.target.value; remember("tw-cycle", shuffle); syncMotion(); };
   for (const key of ["brightness", "blur"]) {
     const control = $("#" + key);
     control.value = parseInt(sky.style.getPropertyValue("--" + key));
     control.oninput = () => adjust(key, control.value);
   }
   $("#move").checked = moving;
-  $("#move").onchange = e => { moving = e.target.checked; remember("move", moving ? "on" : "off"); syncMotion(); };
+  $("#move").onchange = e => { moving = e.target.checked; remember("move", moving ? "on" : "off"); syncMotion(); repaint(); };
   $("#video-sound").checked = soundOn;
   $("#video-sound").onchange = e => { soundOn = e.target.checked; film.muted = !soundOn; syncMotion(); };
   drawWalls();
@@ -199,21 +233,8 @@ function adjust(key, value) {
 }
 adjust("brightness", preference("brightness", "95"));
 adjust("blur", preference("blur", "0"));
-for (let i = 0; i < 38; i++) {
-  const dot = document.createElement("i");
-  dot.style.left = Math.random() * 100 + "%";
-  dot.style.animationDelay = -Math.random() * 24 + "s";
-  dot.style.animationDuration = 12 + Math.random() * 19 + "s";
-  $("#stars").append(dot);
-}
-setView(preference("view", "full"));
-if (!reduced) {
-  const motto = $("#motto");
-  const phrase = motto.textContent;
-  let length = 0;
-  const typing = setInterval(() => {
-    motto.textContent = phrase.slice(0, ++length);
-    if (length === phrase.length) clearInterval(typing);
-  }, 105);
-}
+setView(preference("tw-view", "banner"));
+applyWall(shuffle === "off" && library.has(preference("tw-scene")) ? library.get(preference("tw-scene")) : defaults()[0], true);
+compact.onchange = () => { if (shuffle === "featured") applyWall(defaults()[0], true); };
+startBlog();
 route();
