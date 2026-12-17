@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * encoder_app.h —— 编码器应用层（左右轮实例 + 5ms 采样任务 + 只读 getter）
  *

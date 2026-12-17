@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * display_app.h —— OLED 显示 + 唯一传感采样器
  * 只有本任务 read_clear 编码器速度（避免与别的任务双消费导致速度减半）。

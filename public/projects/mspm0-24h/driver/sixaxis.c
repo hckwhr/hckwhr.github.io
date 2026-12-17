@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * sixaxis.c —— 米醋六轴融合模块 I2C 读取实现（复用 driver/i2c_bsp 的硬件 I2C）
  * 读法(厂家手册): 写 TYPE 字节(带 STOP) → 短延时 → 读 8 字节。两笔独立事务,与厂家

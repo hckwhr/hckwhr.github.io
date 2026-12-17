@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * ballcam_app.c —— MaixCAM2 钢珠位置接收实现
  * 接线、协议、设计理由见 ballcam_app.h。

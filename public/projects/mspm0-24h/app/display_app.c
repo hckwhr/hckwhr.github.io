@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * display_app.c —— OLED/串口显示（128x32, 8x16 字体 2 行）· H题任务版
  *   行0(y=0): Q<题号> RDY P<过点数> L<圈数>

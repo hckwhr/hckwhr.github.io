@@ -6,7 +6,7 @@ description: "同一条八字赛道，直线段靠六轴陀螺仪稳定航向，
 image: "/assets/covers/car.svg"
 tags: ["MSPM0G3507", "CCS", "鱼眼循迹"]
 category: "电子设计竞赛"
-author: 郝晨凯
+author: 红尘客
 sourceLink: "https://github.com/hckwhr/hckwhr.github.io/tree/main/projects/mspm0-24h"
 ---
 

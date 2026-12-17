@@ -9,7 +9,7 @@ export const profileConfig: ProfileConfig = {
 	avatar: "/assets/avatar.webp",
 
 	// 名字
-	name: "郝晨凯",
+	name: "红尘客",
 
 	// 个人签名
 	bio: "中北大学 · 通信工程专业 · 大三",

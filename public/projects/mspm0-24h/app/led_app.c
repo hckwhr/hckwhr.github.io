@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 #include "led_app.h"
 
 /* 调度器任务：模板 500ms 调一次 → 转接板 LED1(PB1) 心跳闪烁，证明框架跑通。

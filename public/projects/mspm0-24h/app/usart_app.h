@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * usart_app.h —— UART0 控制台驱动（DMA 循环收 + RingBuffer + RX 超时中断）
  * 招牌：DMA 硬件循环缓冲 + 游标追赶，不在中断里反复启停 DMA。

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-<title>郝晨凯的博客</title><link>https://hckwhr.github.io/</link><description>嵌入式、电赛和信号处理</description><language>zh-CN</language>
+<title>红尘客的博客</title><link>https://hckwhr.github.io/</link><description>嵌入式、电赛和信号处理</description><language>zh-CN</language>
 <item><title>电赛 24H · MSPM0G3507 自动行驶小车</title><link>https://hckwhr.github.io/#post/mspm0-24h</link><guid>https://hckwhr.github.io/#post/mspm0-24h</guid><pubDate>Tue, 15 Dec 2026 16:00:00 GMT</pubDate><description>同一条八字赛道，直线段靠六轴陀螺仪稳定航向，圆弧段由鱼眼模块寻找黑线。这个版本用 MSPM0G3507 实现四问的路线切换。</description></item>
 <item><title>MSPM0G3507 · Keil 开发模板</title><link>https://hckwhr.github.io/#post/mspm0g3507</link><guid>https://hckwhr.github.io/#post/mspm0g3507</guid><pubDate>Tue, 15 Dec 2026 16:00:00 GMT</pubDate><description>编码器 A、B 两相都配置为双边沿中断，程序根据发生变化的引脚和另一路的电平判断方向。模板还包含 BNO08x、灰度、OLED、串口和 PID 示例。</description></item>
 <item><title>MSPM0G3519 · Keil 开发模板</title><link>https://hckwhr.github.io/#post/mspm0g3519</link><guid>https://hckwhr.github.io/#post/mspm0g3519</guid><pubDate>Tue, 15 Dec 2026 16:00:00 GMT</pubDate><description>通过硬件正交编码器接口读取计数。移植时要同时核对 QEI 实例、轮子正方向和测速周期。模板还包含 BNO08x、灰度、OLED、串口和 PID 示例。</description></item>

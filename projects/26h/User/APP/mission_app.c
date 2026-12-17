@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * mission_app.c —— 赛题任务状态机实现
  * 按键分配、第三问判据与时间预算见 mission_app.h

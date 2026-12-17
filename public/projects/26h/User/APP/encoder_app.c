@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * encoder_app.c —— 编码器应用层实现
  * 跨模块状态一律走 getter，不 extern 变量（嵌入式 C 规范）。

@@ -42,7 +42,7 @@ const pages = resolvePageToggles({
 
 export const siteConfig: SiteConfig = {
 	// 站点标题
-	title: "郝晨凯的博客",
+	title: "红尘客的博客",
 
 	// 站点副标题
 	subtitle: "记录电子设计、代码与生活",
@@ -52,11 +52,11 @@ export const siteConfig: SiteConfig = {
 
 	// 站点描述
 	description:
-		"郝晨凯，中北大学通信工程专业大三学生。记录电赛、FPGA 设计、RoboCup 和数学建模经历，分享嵌入式工程与数字信号处理实验。",
+		"红尘客，中北大学通信工程专业大三学生。记录电赛、FPGA 设计、RoboCup 和数学建模经历，分享嵌入式工程与数字信号处理实验。",
 
 	// 站点关键词
 	keywords: [
-		"郝晨凯",
+		"红尘客",
 		"中北大学",
 		"通信工程",
 		"电子设计",
@@ -115,10 +115,10 @@ export const siteConfig: SiteConfig = {
 		logo: {
 			type: "image",
 			value: "/assets/star.svg",
-			alt: "郝晨凯的博客",
+			alt: "红尘客的博客",
 		},
 		// 导航栏标题
-		title: "郝晨凯的博客",
+		title: "红尘客的博客",
 		// 全宽导航栏，导航栏是否占满屏幕宽度
 		widthFull: false,
 		// 导航菜单对齐方式，left：左对齐，center：居中

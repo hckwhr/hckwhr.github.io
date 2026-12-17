@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * task.c —— 系统初始化与任务注册（MultiTimer 调度）
  *

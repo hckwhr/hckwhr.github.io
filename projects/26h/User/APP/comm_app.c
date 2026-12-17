@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * comm_app.c —— 双车协同应用层实现
  * 职责与"先跑通链路"的判读方法见 comm_app.h。

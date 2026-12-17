@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * motor_app.c —— 编码电机应用层实现
  * 硬件配对与驱动特性见 motor_app.h 头注释。

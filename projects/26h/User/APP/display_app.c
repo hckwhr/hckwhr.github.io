@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * display_app.c —— OLED 单页显示实现（Yaw + 12 路循迹）
  * 页面内容、总线共用、刷新节流的理由见 display_app.h。

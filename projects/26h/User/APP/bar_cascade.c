@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * bar_cascade.c —— 钢球位置角度 PD「停得住」版实现
  *

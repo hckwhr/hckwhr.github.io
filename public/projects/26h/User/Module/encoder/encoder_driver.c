@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * encoder_driver.c —— STM32F407 硬件编码器（TIM3/TIM4，TI12 4 倍频）实现
  * 详见 encoder_driver.h 头注释。

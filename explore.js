@@ -14,7 +14,7 @@ function exploreLinks() {
 
 function present(title, html) {
   const section = $("#page");
-  document.title = title + " · 郝晨凯的博客";
+  document.title = title + " · 红尘客的博客";
   const up = Object.hasOwn(links,document.body.dataset.section) ? '<a href="#explore">‹ 返回探索</a>' : "";
   section.innerHTML = `${up}<h2>${title}</h2>${html}`;
   window.scrollTo({top:0,behavior:"instant"});
@@ -136,7 +136,7 @@ function reading(post) {
   const thread = "[文章] " + post.id + " · " + post.title;
   const article = $(".reader");
   const label = encodeURIComponent(thread);
-  article.insertAdjacentHTML("beforeend",`<div class="credit">作者　郝晨凯　·　发布于 ${post.date}
+  article.insertAdjacentHTML("beforeend",`<div class="credit">作者　红尘客　·　发布于 ${post.date}
     <br><a href="${perma}">${perma}</a><br>转载请联系作者并注明出处。</div>
     <div class="tools"><button id="like">♡ 点赞</button><button id="share">复制链接</button></div>
     <div class="tiles adjacent">${[posts[i-1],posts[i+1]].map((p,n) => p ? `<a href="#post/${p.id}"><small>${n?"下一篇":"上一篇"}</small>${p.title}</a>` : "").join("")}</div>

@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * bno08x_app.c —— BNO085 九轴姿态应用层实现
  *

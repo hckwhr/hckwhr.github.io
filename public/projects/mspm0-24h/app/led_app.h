@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * led_app.h —— 米醋 M0 转接板 4×LED（08_M0转接板.md §四：低电平点亮）
  *   LED1=PB1 / LED2=PA23 / LED3=PB14 / LED4=PA7

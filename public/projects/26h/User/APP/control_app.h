@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * control_app.h —— 循迹 + 速度环 串级控制（移植自 MSPM0 RaceTemplate，电赛第六讲结构）
  *

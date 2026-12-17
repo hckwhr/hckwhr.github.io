@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 #include "usart_app.h"
 #include <stdio.h>
 #include <stdarg.h>

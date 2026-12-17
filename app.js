@@ -155,7 +155,7 @@ function route() {
       else a.removeAttribute("aria-current");
     }
     if (front) {
-      document.title = "郝晨凯的博客 · HCK's Blog";
+      document.title = "红尘客的博客 · 红尘客";
       renderPage(page === "page" && Number.isInteger(+value) && +value > 0 && +value <= pageCount ? +value : 1);
       if (page === "page" || page === "feed") $("#feed").scrollIntoView();
       else window.scrollTo({top:0,behavior:"instant"});
@@ -180,7 +180,7 @@ function route() {
     present(value, list(posts.filter(p => p.category === value)));
   } else if (page === "about") {
     present("关于我", `<div class="about"><img class="avatar" src="assets/avatar.webp" alt="">
-      <h3>你好，我是郝晨凯。</h3>
+      <h3>你好，我是红尘客。</h3>
       <p>我是中北大学通信工程专业的大三学生。在这里，你可以了解我做的<a href="#post/fpga-instrument">高云 FPGA 数字乐器</a>，也可以找到我整理的<a href="#projects">电赛工程和开发工具</a>、<a href="study/">学习资料</a>。</p>
       <div class="badges"><a href="https://github.com/hckwhr" target="_blank" rel="noopener">GitHub ↗</a>
       <a href="${$(".media-center").href}" target="_blank" rel="noopener">中北大学青年媒体中心 ↗</a></div>

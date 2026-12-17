@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * ctrl_tick.c —— 控制环硬件节拍（TIM2 1ms 中断）实现
  * 设计理由（为什么必须走中断、为什么优先级是 0,0）见 ctrl_tick.h。

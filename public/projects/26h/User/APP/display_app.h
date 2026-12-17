@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * display_app.h —— OLED 单页显示（SSD1306 128×32 @I2C2，8×16 字体 → 2 行 × 16 字符）
  *

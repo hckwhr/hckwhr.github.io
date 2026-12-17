@@ -15,7 +15,7 @@ export const booknavConfig: BooknavGroup[] = [
 		id: "mine",
 		name: "我的站点",
 		icon: "material-symbols:link",
-		desc: "郝晨凯的项目与站点",
+		desc: "红尘客的项目与站点",
 		weight: 100,
 		items: [
 			{

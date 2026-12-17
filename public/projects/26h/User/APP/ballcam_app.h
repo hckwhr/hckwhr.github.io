@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * ballcam_app.h —— MaixCAM2 钢珠位置接收（2026 电赛 H 题 · 摆杆控制板）
  *

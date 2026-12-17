@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * control_app.c —— 速度环调参 / 循迹串级控制
  *

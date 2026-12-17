@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * step_ctrl.h —— 张大头 Emm_V5 步进电机 **闭环控制层**
  *

@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * step_ctrl.c —— Emm_V5 步进闭环控制层实现
  * 设计理由（为什么不直接用 Emm_driver）见 step_ctrl.h 头部。

@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * bno08x_app.h —— BNO085 九轴姿态传感器应用层
  *

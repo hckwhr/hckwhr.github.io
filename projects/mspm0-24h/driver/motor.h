@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * motor.h —— 编码电机驱动（DRV8871 双 PWM 单 H 桥）
  *

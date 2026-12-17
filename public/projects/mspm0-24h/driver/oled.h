@@ -1,4 +1,4 @@
-// Author: 郝晨凯（移植自 24_h_ok_bno08x 的 SSD1306 驱动，I2C 改 MSPM0 DL_I2C）
+// Author: 红尘客（移植自 24_h_ok_bno08x 的 SSD1306 驱动，I2C 改 MSPM0 DL_I2C）
 /**
  * oled.h —— 0.91" OLED (SSD1306, 128x32) I2C0 驱动
  *   I2C0(SDA=PA0/SCL=PA1)，7-bit 地址 0x3C。控制字：0x00=命令 / 0x40=数据。

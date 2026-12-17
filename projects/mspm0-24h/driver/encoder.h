@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * encoder.h —— 双轮增量编码器（GPIO 外部中断计数，08_M0转接板.md §四）
  *

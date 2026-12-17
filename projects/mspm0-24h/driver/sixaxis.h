@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * sixaxis.h —— 米醋六轴融合模块(内置 MSPM0G3507) I2C 主机侧驱动
  *

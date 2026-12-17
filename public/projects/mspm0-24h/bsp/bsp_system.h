@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * bsp_system.h —— 一站式总头文件（米醋框架招牌）
  * 所有 .c 只需 #include "bsp/bsp_system.h" 即可拿到全部依赖。

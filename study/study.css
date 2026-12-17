@@ -1,5 +1,5 @@
 .shelf { width: min(1100px, 92%); margin: auto }
-header { padding: 25px 0 42px; background: linear-gradient(#03152f44,#021228b8), url("../assets/aurora.webp") center 46% / cover }
+header { padding: 25px 0 42px; background: linear-gradient(#03152f44,#021228b8), url("../assets/scenes/aurora.webp") center 46% / cover }
 header h1 { font-size: clamp(36px,6vw,56px); margin: 60px 0 8px }
 header p { color: #e0ecfc }
 main.shelf { padding-top: 24px }

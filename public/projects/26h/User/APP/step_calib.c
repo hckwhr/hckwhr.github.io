@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * step_calib.c —— 步进行程标定实现
  * 按键分配、用法、安全注意见 step_calib.h

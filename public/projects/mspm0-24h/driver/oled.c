@@ -1,4 +1,4 @@
-// Author: 郝晨凯（移植自 24_h_ok_bno08x SSD1306 驱动；仅换 I2C 原语 + 延时，逻辑照旧）
+// Author: 红尘客（移植自 24_h_ok_bno08x SSD1306 驱动；仅换 I2C 原语 + 延时，逻辑照旧）
 #include "oled.h"
 /* 字库为厂商风格 2D 数组扁平初始化，抑制其 -Wmissing-braces 提示（无害） */
 #pragma clang diagnostic push

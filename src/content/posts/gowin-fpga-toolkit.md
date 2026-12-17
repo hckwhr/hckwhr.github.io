@@ -6,7 +6,7 @@ description: "让 AI 助手读取高云工程、运行构建，结合真实报�
 image: "/assets/covers/agent.svg"
 tags: ["FPGA", "MCP", "Agent"]
 category: "开发工具"
-author: 郝晨凯
+author: 红尘客
 sourceLink: "https://github.com/hckwhr/gowin-fpga-toolkit"
 ---
 

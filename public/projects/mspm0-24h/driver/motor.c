@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * motor.c —— DRV8871 双 PWM 编码电机驱动（占空比抽象采用逐飞 zf_driver_pwm 思路）
  *

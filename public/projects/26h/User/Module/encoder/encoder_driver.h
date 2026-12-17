@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * encoder_driver.h —— 双轮增量编码器（**STM32F407 硬件编码器模式，4 倍频**）
  *

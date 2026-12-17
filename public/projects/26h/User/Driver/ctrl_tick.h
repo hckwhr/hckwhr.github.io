@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * ctrl_tick.h —— 控制环硬件节拍（TIM2 1ms 中断）
  *

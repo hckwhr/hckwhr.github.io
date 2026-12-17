@@ -6,7 +6,7 @@ description: "在高云 Tang Mega 138K 上，用 12 路压力按键控制 32 个
 image: "/assets/covers/chip.webp"
 tags: ["FPGA", "Verilog", "音频"]
 category: "硬件设计"
-author: 郝晨凯
+author: 红尘客
 sourceLink: "https://github.com/hckwhr/fpga-instrument"
 ---
 

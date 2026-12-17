@@ -1,4 +1,4 @@
-# 郝晨凯的学习资料
+# 红尘客的学习资料
 
 [按课程和文件名查找资料](https://hckwhr.github.io/study/)
 

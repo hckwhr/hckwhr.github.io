@@ -28,7 +28,7 @@ description: "一句话简介"   # 显示在列表页
 tags: [STM32, 步进电机]     # 标签，可多个
 category: 电子设计竞赛      # 分类
 pinned: false              # true = 置顶
-author: 郝晨凯
+author: 红尘客
 slug: my-post              # 与文件名保持一致，不要改
 ---
 ```

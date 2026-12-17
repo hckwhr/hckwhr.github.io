@@ -52,7 +52,7 @@ description: "$descYaml"
 tags: $tagsYaml
 category: $category
 pinned: false
-author: 郝晨凯
+author: 红尘客
 slug: $slug
 ---
 

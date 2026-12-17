@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-<title>郝晨凯的博客</title><link rel="self" href="https://hckwhr.github.io/atom.xml"/><link href="https://hckwhr.github.io/"/>
-<id>https://hckwhr.github.io/</id><updated>2026-12-16T00:00:00+08:00</updated><author><name>郝晨凯</name></author>
+<title>红尘客的博客</title><link rel="self" href="https://hckwhr.github.io/atom.xml"/><link href="https://hckwhr.github.io/"/>
+<id>https://hckwhr.github.io/</id><updated>2026-12-16T00:00:00+08:00</updated><author><name>红尘客</name></author>
 <entry><title>电赛 24H · MSPM0G3507 自动行驶小车</title><id>https://hckwhr.github.io/#post/mspm0-24h</id><link href="https://hckwhr.github.io/#post/mspm0-24h"/><updated>2026-12-16T00:00:00+08:00</updated><summary>同一条八字赛道，直线段靠六轴陀螺仪稳定航向，圆弧段由鱼眼模块寻找黑线。这个版本用 MSPM0G3507 实现四问的路线切换。</summary></entry>
 <entry><title>MSPM0G3507 · Keil 开发模板</title><id>https://hckwhr.github.io/#post/mspm0g3507</id><link href="https://hckwhr.github.io/#post/mspm0g3507"/><updated>2026-12-16T00:00:00+08:00</updated><summary>编码器 A、B 两相都配置为双边沿中断，程序根据发生变化的引脚和另一路的电平判断方向。模板还包含 BNO08x、灰度、OLED、串口和 PID 示例。</summary></entry>
 <entry><title>MSPM0G3519 · Keil 开发模板</title><id>https://hckwhr.github.io/#post/mspm0g3519</id><link href="https://hckwhr.github.io/#post/mspm0g3519"/><updated>2026-12-16T00:00:00+08:00</updated><summary>通过硬件正交编码器接口读取计数。移植时要同时核对 QEI 实例、轮子正方向和测速周期。模板还包含 BNO08x、灰度、OLED、串口和 PID 示例。</summary></entry>

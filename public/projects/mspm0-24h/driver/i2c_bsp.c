@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * i2c_bsp.c —— MSPM0 I2C 主机阻塞读写（DL_I2C，序列取自 SDK i2c_controller_rw_multibyte_fifo_poll）
  * 要点：7-bit 地址不移位；FIFO 深 8，>8 字节 TX 随排空续填；所有忙等带超时防设备缺失死锁。

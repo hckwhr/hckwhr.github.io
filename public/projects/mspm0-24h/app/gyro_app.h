@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * gyro_app.h —— 六轴模块集成层（替换原 BNO080）
  *   gyro_init()  开机探测 0x48 是否在线

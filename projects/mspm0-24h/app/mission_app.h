@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * mission_app.h —— 2024 电赛 H 题「自动行驶小车」任务层
  *

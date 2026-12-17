@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * comm_app.h —— 双车协同应用层（基于 Zigbee 透传链路）
  *

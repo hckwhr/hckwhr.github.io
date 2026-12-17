@@ -1,4 +1,4 @@
-// Author: 郝晨凯
+// Author: 红尘客
 /**
  * zigbee.c —— 双车协同无线链路实现（UART5 + CC2530 透传）
  * 帧格式与接线见 zigbee.h。
