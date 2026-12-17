@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#091729">
+<title>写作台 · 红尘客</title>
+<link rel="icon" href="/assets/star.svg">
+<link rel="stylesheet" href="write.css">
+<script src="write.js" defer></script>
+</head>
+<body>
+<main>
+  <header><a href="/">‹ 返回博客</a><a href="https://github.com/hckwhr/hckwhr.github.io/actions/workflows/deploy.yml" target="_blank" rel="noopener">查看部署 ↗</a></header>
+  <h1>红尘客的写作台</h1>
+  <p>编辑内容后保存到 GitHub，网站会自动构建并上线。</p>
+  <section>
+    <h2>图文编辑</h2>
+    <div class="grid">
+      <a class="primary" href="https://app.pagescms.org/github/hckwhr/hckwhr.github.io/main/collection/posts/new">＋ 写文章</a>
+      <a href="https://app.pagescms.org/github/hckwhr/hckwhr.github.io/main/collection/posts">改文章</a>
+      <a href="https://app.pagescms.org/github/hckwhr/hckwhr.github.io/main/collection/projects">管理项目</a>
+      <a href="https://app.pagescms.org/github/hckwhr/hckwhr.github.io/main/file/about">个人资料与荣誉</a>
+    </div>
+    <details><summary>首次登录与发布说明</summary>
+      <p>使用 GitHub 登录 <a href="https://app.pagescms.org/">Pages CMS</a>，只授权 hckwhr.github.io 仓库，选择 main。新文章填写短名、日期和正文，关闭「草稿」后保存。上传图片前请移除敏感信息。</p>
+      <p>仓库公开，保存的草稿也能在 GitHub 查到。私人草稿请写在下方的本机编辑器。</p>
+    </details>
+  </section>
+  <section>
+    <h2>直接用 GitHub</h2>
+    <p>无需额外授权。选择已有文件，修改后点 Commit changes 提交到 main。</p>
+    <label>要修改的内容<select id="files"><option value="src/content/spec/about.md">关于我与竞赛荣誉</option>
+      <option value="src/config/announcementConfig.ts">站点公告</option>
+      <option value="src/config/profileConfig.ts">个人资料</option>
+      <option value="src/config/friendsConfig.ts">友情链接</option>
+      <option value="src/config/backgroundWallpaper.ts">背景壁纸</option>
+      <option value="src/config/musicConfig.ts">音乐歌单</option>
+      <option value="study/index.html">学习资料页</option></select></label>
+    <a id="edit" class="button" href="https://github.com/hckwhr/hckwhr.github.io/edit/main/src/content/spec/about.md">打开 GitHub 编辑 ↗</a>
+    <div class="pair">
+      <a class="folder" href="https://github.com/hckwhr/hckwhr.github.io/tree/main/src/content/posts">全部文章 ↗</a>
+      <a class="folder" href="https://github.com/hckwhr/hckwhr.github.io/tree/main/src/content/projects">全部项目 ↗</a>
+    </div>
+  </section>
+  <section>
+    <h2>本机写稿</h2>
+    <p>草稿只保存在此浏览器。复制后到 GitHub 粘贴，检查预览并提交。请勿写入个人隐私。</p>
+    <form>
+      <label>文章标题<input id="title" required maxlength="160" placeholder="例如 24H 小车调试笔记"></label>
+      <div class="pair">
+        <label>网址短名<input id="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="64" placeholder="car-24h" autocapitalize="none"></label>
+        <label>发布日期<input type="date" id="date" required></label>
+      </div>
+      <label>分类<input id="category" value="电子设计竞赛"></label>
+      <label>标签，用逗号分隔<input id="tags" placeholder="STM32, PID"></label>
+      <label>摘要<textarea id="description" rows="2"></textarea></label>
+      <label>正文 · Markdown<textarea id="body" rows="11" required placeholder="## 问题与解决过程"></textarea></label>
+      <p id="saved" role="status"></p>
+      <button class="primary" type="submit">1　复制完整文章</button>
+      <div id="transfer" hidden>
+        <textarea id="output" rows="5" readonly aria-label="完整文章"></textarea>
+        <p>把上方完整文章粘贴到 GitHub 后，点击 Commit changes。若 GitHub 提示文件已存在，请换一个短名。</p>
+        <a class="button" id="create" target="_blank" rel="noopener">2　前往 GitHub 新建文件 ↗</a>
+      </div>
+      <button id="clear" type="button">清空本机草稿</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

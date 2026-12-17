@@ -190,9 +190,24 @@ body.wallpaper-transparent .card-base {
 	outline: 2px solid var(--primary);
 	outline-offset: -2px;
 }
-.tw-wall-card.tw-wall-preview .tw-wall-pick {
-	cursor: default;
-	opacity: 0.75;
+#tw-pc-help {
+	font-size: 0.88rem;
+	line-height: 1.7;
+	margin-block: 0.6rem;
+}
+#tw-pc-help summary, #tw-pc-help a {
+	color: var(--primary);
+	cursor: pointer;
+}
+#tw-pc-help a {
+	text-decoration: underline;
+}
+@media (max-width: 640px) {
+	body:has(article) #tw-wall-open:not(:focus) {
+		font-size: 0;
+		gap: 0;
+		padding: 0.6rem;
+	}
 }
 .tw-wall-star {
 	position: absolute;

@@ -1,0 +1,82 @@
+media:
+  input: public/uploads
+  output: /uploads
+  categories: [image]
+  rename: safe
+
+content:
+  - name: posts
+    label: 博客文章
+    type: collection
+    path: src/content/posts
+    filename: "{fields.slug}.md"
+    subfolders: false
+    view:
+      fields: [title, published, draft]
+      primary: title
+      sort: [published, title]
+    fields:
+      - { name: title, label: 文章标题, type: string, required: true }
+      - name: slug
+        label: 网址短名（发布后不要修改）
+        type: string
+        required: true
+        pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+      - { name: published, label: 发布日期, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: updated, label: 更新日期, type: date, options: { format: yyyy-MM-dd } }
+      - { name: draft, label: 草稿（关闭后发布，仓库始终公开）, type: boolean, default: true }
+      - { name: pinned, label: 首页置顶, type: boolean, default: false }
+      - { name: description, label: 摘要, type: text }
+      - { name: category, label: 分类, type: string }
+      - { name: tags, label: 标签, type: string, list: true }
+      - { name: image, label: 封面, type: image }
+      - { name: author, type: string, default: 红尘客, hidden: true }
+      - { name: sourceLink, label: 源码链接, type: string }
+      - { name: body, label: 正文, type: rich-text, required: true }
+
+  - name: projects
+    label: 项目展示
+    type: collection
+    path: src/content/projects
+    filename: "{fields.slug}.md"
+    subfolders: false
+    fields:
+      - { name: title, label: 名称, type: string, required: true }
+      - { name: slug, label: 网址短名, type: string, required: true, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }
+      - { name: published, label: 发布日期, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: draft, label: 草稿（仓库公开）, type: boolean, default: true }
+      - { name: description, label: 项目简介, type: text }
+      - { name: image, label: 封面, type: image }
+      - { name: tags, label: 标签, type: string, list: true }
+      - { name: order, label: 排序权重, type: number }
+      - name: status
+        label: 开发状态
+        type: select
+        default: published
+        options:
+          values: [planning, developing, published, archived]
+      - name: link
+        label: 项目链接
+        type: object
+        list: true
+        fields:
+          - { name: label, label: 按钮文字, type: string, required: true }
+          - { name: value, label: 网址, type: string, required: true }
+          - { name: icon, label: 图标, type: string }
+      - { name: body, label: 详情, type: rich-text }
+
+  - name: about
+    label: 关于我与竞赛荣誉
+    type: file
+    path: src/content/spec/about.md
+    fields:
+      - { name: body, label: 个人介绍, type: rich-text }
+
+  - name: friends
+    label: 友链申请说明
+    type: file
+    path: src/content/spec/friends.mdx
+    fields:
+      - { name: title, label: 标题, type: string }
+      - { name: description, label: 简介, type: string }
+      - { name: body, label: 正文, type: code, options: { format: mdx } }

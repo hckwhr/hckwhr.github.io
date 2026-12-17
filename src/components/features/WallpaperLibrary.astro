@@ -53,7 +53,7 @@ const baseUrl = import.meta.env.BASE_URL;
 				<option value="all">全部</option>
 				<option value="video">视频</option>
 				<option value="image">图片</option>
-				<option value="preview">仅预览</option>
+				<option value="preview">场景预览图</option>
 			</select>
 			<button type="button" id="tw-wall-reconnect" class="tw-wall-accent" hidden>
 				重新连接本地壁纸库
@@ -64,9 +64,17 @@ const baseUrl = import.meta.env.BASE_URL;
 		</div>
 		<div id="tw-wall-grid"></div>
 		<div class="tw-wall-tools">
+			<button type="button" class="tw-wall-accent" id="tw-pc">扫描这台电脑</button>
+			<button type="button" id="tw-pc-stop" hidden>断开本机</button>
 			<button type="button" id="tw-wall-import">导入图片或视频</button>
 			<button type="button" id="tw-wall-connect">连接 Wallpaper Engine 目录</button>
 		</div>
+		<details id="tw-pc-help">
+			<summary>Windows 自动查找 Steam 壁纸</summary>
+			在网站项目目录双击 Wallpaper.cmd，允许浏览器连接本机，保留窗口即可切换壁纸。
+			也可以<a href="/downloads/wallpaper-library.py" download>下载扫描器</a>，在装有 Python 3.10 或更新版本的电脑上运行。
+			视频直接播放，场景和网页壁纸可使用封面。文件仅在本机读取。
+		</details>
 		<input id="tw-wall-media" hidden type="file" accept="image/*,video/*" multiple />
 		<input id="tw-wall-folder" hidden type="file" webkitdirectory multiple />
 		<div class="tw-wall-foot">
@@ -218,12 +226,13 @@ const baseUrl = import.meta.env.BASE_URL;
 		document.addEventListener("visibilitychange", syncVideo);
 
 		function applyWall(w, auto) {
-			if (!w || w.preview) return;
+			if (!w) return;
 			activeId = w.id;
 			layer.replaceChildren();
 			mediaEl = null;
 			if (w.movie) {
 				var video = document.createElement("video");
+				if (w.pc) video.crossOrigin = "anonymous";
 				video.loop = true;
 				video.playsInline = true;
 				video.muted = !soundOn;
@@ -240,6 +249,7 @@ const baseUrl = import.meta.env.BASE_URL;
 				layer.append(video);
 			} else {
 				var img = document.createElement("img");
+				if (w.pc) img.crossOrigin = "anonymous";
 				img.alt = "";
 				img.src = mediaURL(w);
 				img.onerror = function () {
@@ -254,7 +264,7 @@ const baseUrl = import.meta.env.BASE_URL;
 			notifyCustom(true);
 			if (!auto) {
 				/* 记住上次手动选择；选精选清除本地记录，反之亦然 */
-				remember("tw-local-wall", w.file ? w.id : "");
+				remember("tw-local-wall", w.local ? w.id : "");
 				remember("tw-scene", w.featured ? w.id : "");
 			}
 			syncVideo();
@@ -277,7 +287,7 @@ const baseUrl = import.meta.env.BASE_URL;
 			store: "handles",
 			handleKey: "wallpaper-dir",
 			maxManifest: 1024 * 1024,
-			maxDepth: 4,
+			maxDepth: 5,
 			renderCap: 150,
 			previewTypes: new Set(["scene", "web", "application"]),
 			posterNames: [
@@ -350,16 +360,20 @@ const baseUrl = import.meta.env.BASE_URL;
 		   id 用相对路径，保证重扫/换导入方式后收藏与上次选择仍能对上。 */
 		async function makeLocalWall(project, relDir, getRef) {
 			var type = String(project.type || "").toLowerCase();
-			var posterName = [
+			var posterNames = [
 				project.preview,
 				project.cover,
 				project.poster,
 			]
 				.concat(LOCAL.posterNames)
-				.find(function (name) {
+				.filter(function (name) {
 					return name && isImage(String(name));
 				});
-			var poster = posterName ? await getRef(String(posterName)) : null;
+			var poster = null;
+			for (var posterName of new Set(posterNames)) {
+				poster = await getRef(String(posterName));
+				if (poster) break;
+			}
 			var usable =
 				!LOCAL.previewTypes.has(type) &&
 				project.file &&
@@ -427,7 +441,7 @@ const baseUrl = import.meta.env.BASE_URL;
 						items.filter(function (w) {
 							return w.preview;
 						}).length +
-						" 项仅有预览。"
+						" 项可使用场景预览图。"
 				: "没有找到可用媒体。请选择 431960 文件夹、单个项目目录或视频文件。";
 		}
 
@@ -496,6 +510,23 @@ const baseUrl = import.meta.env.BASE_URL;
 		/* 智能扫描：只递归找 project.json（找到即不再深入该项目目录），
 		   媒体按 project.json 引用的相对路径直取 */
 		async function collectProjects(dir, rel, depth, out) {
+			// Accept a Steam root or any parent of the Workshop folder without
+			// crawling unrelated games or the whole drive.
+			if (depth === 0) {
+				var found = false;
+				var paths = ["steamapps/workshop/content/431960", "steamapps/common/wallpaper_engine/projects/myprojects",
+					"workshop/content/431960", "common/wallpaper_engine/projects/myprojects", "content/431960",
+					"431960", "projects/myprojects", "myprojects"];
+				for (var path of paths) {
+					try {
+						var sub = dir;
+						for (var segment of path.split("/")) sub = await sub.getDirectoryHandle(segment);
+						await collectProjects(sub, sub.name, 1, out);
+						found = true;
+					} catch (e) { /* Another valid parent may match. */ }
+				}
+				if (found) return;
+			}
 			try {
 				var manifest = await dir.getFileHandle("project.json");
 				out.push({ dir: dir, rel: rel, manifest: manifest });
@@ -507,12 +538,9 @@ const baseUrl = import.meta.env.BASE_URL;
 			for await (var entry of dir.values()) {
 				if (entry.kind !== "directory" || entry.name.startsWith("."))
 					continue;
-				await collectProjects(
-					entry,
-					rel ? rel + "/" + entry.name : entry.name,
-					depth + 1,
-					out,
-				);
+				try {
+					await collectProjects(entry, rel ? rel + "/" + entry.name : entry.name, depth + 1, out);
+				} catch (e) { /* A single unreadable directory shouldn't abort the library. */ }
 			}
 		}
 		async function refFile(dir, name) {
@@ -642,9 +670,9 @@ const baseUrl = import.meta.env.BASE_URL;
 				"tw-wall-reconnect",
 				reconnectNeeded && !!dirHandle,
 			);
-			$("#tw-wall-connect").textContent = fsSupported
-				? "连接 Wallpaper Engine 目录"
-				: "扫描 Wallpaper Engine";
+			$("#tw-wall-connect").textContent = fsSupported ? "选择 Steam 目录" : "选择壁纸目录";
+			$("#tw-pc").textContent = pc ? "重新扫描电脑" : "扫描这台电脑";
+			$("#tw-pc-stop").hidden = !pc;
 
 			var all = Array.from(library.values()).sort(function (a, b) {
 				return (
@@ -678,10 +706,11 @@ const baseUrl = import.meta.env.BASE_URL;
 				pick.className = "tw-wall-pick";
 				pick.setAttribute("aria-pressed", String(w.id === activeId));
 				var labelText =
-					(w.preview ? "仅预览 · " : w.movie ? "视频 · " : "") + w.title;
+					(w.preview ? "用封面 · " : w.movie ? "视频 · " : "") + w.title;
 				pick.title = labelText;
 				if (!w.movie || w.poster) {
 					var img = new Image();
+					if (w.pc) img.crossOrigin = "anonymous";
 					img.alt = "";
 					img.loading = "lazy";
 					img.decoding = "async";
@@ -697,14 +726,6 @@ const baseUrl = import.meta.env.BASE_URL;
 				label.textContent = labelText;
 				pick.append(label);
 				pick.onclick = function () {
-					if (w.preview) {
-						note(
-							"「" +
-								w.title +
-								"」是场景/网页类壁纸，浏览器无法直接运行，仅显示预览图。",
-						);
-						return;
-					}
 					applyWall(w);
 					$("#tw-wall-dialog").close();
 				};
@@ -751,12 +772,49 @@ const baseUrl = import.meta.env.BASE_URL;
 		}
 
 		var dialog = $("#tw-wall-dialog");
+		var pc = null;
+		async function scanComputer() {
+			if (!pc) {
+				$("#tw-pc-help").open = true;
+				note("自动扫描需要双击 Wallpaper.cmd。也可以直接选择 Steam 根目录授权浏览器读取。");
+				$("#tw-pc-help").scrollIntoView({ block: "nearest" });
+				return;
+			}
+			var url = pc;
+			note("正在读取这台电脑上的 Steam 壁纸…");
+			try {
+				var response = await fetch(url + "library", {credentials:"omit", signal:AbortSignal.timeout(12000)});
+				if (!response.ok) throw Error();
+				var entries = await response.json();
+				if (pc !== url) return;
+				var items = entries.filter(function (w) {
+					return /^[0-9a-f]{24}$/.test(w.id) && ["preview", "video", "image"].includes(w.kind);
+				}).map(function (w) {
+					return {
+						id: "local:pc/" + w.id, title: String(w.title), tags: String(w.tags),
+						local: true, pc: true, kind: w.kind, movie: w.kind === "video",
+						preview: w.kind === "preview", poster: !!w.cover,
+						url: url + w.id, cover: w.cover ? url + w.id + "-cover" : ""
+					};
+				});
+				localQuery = $("#tw-wall-search").value = "";
+				localKind = $("#tw-wall-filter").value = "all";
+				mergeLocal(items, scanNote(items));
+			} catch (e) {
+				$("#tw-pc-help").open = true;
+				note("无法连接扫描器。请确认窗口仍在运行，允许本地网络访问，或选择 Steam 目录。");
+			}
+		}
+		$("#tw-pc").onclick = scanComputer;
+		$("#tw-pc-stop").onclick = function () {
+			pc = null;
+			if (library.get(activeId)?.pc) restoreDefault();
+			for (var [id, item] of library) if (item.pc) library.delete(id);
+			render();
+			note("已断开。关闭扫描器窗口即可停止本机服务。");
+		};
 		$("#tw-wall-open").onclick = function () {
-			note(
-				fsSupported
-					? "首次点「连接 Wallpaper Engine 目录」，选择 Steam 的 workshop/content/431960 文件夹并在系统弹窗中授权；之后浏览器会记住目录，刷新自动恢复。未经授权网站读不到本机文件，文件也不会上传。场景/网页类仅显示预览图。"
-					: "当前浏览器不支持目录授权记忆（建议桌面版 Chrome / Edge）：点「扫描 Wallpaper Engine」选择 Steam 的 workshop/content/431960 文件夹，刷新后需重新选择。场景/网页类仅显示预览图，文件不会上传。",
-			);
+			note("本地文件不会上传。可选择 Steam、steamapps 或 431960 目录。场景与网页壁纸使用预览图。");
 			render();
 			if (typeof dialog.showModal === "function") dialog.showModal();
 			else dialog.setAttribute("open", "");
@@ -856,6 +914,13 @@ const baseUrl = import.meta.env.BASE_URL;
 		var scene = preference("tw-scene", "");
 		if (scene && library.has(scene)) applyWall(library.get(scene), true);
 		render();
-		restoreLibrary();
+		var session = /^#wallpaper=(\d{1,5}):([a-f0-9]{48})$/.exec(location.hash);
+		if (session && Number(session[1]) > 1023 && Number(session[1]) <= 65535) {
+			history.replaceState(history.state, "", location.pathname + location.search);
+			pc = "http://127.0.0.1:" + session[1] + "/" + session[2] + "/";
+			tab = "local";
+			$("#tw-wall-open").click();
+			scanComputer();
+		} else restoreLibrary();
 	})();
 </script>

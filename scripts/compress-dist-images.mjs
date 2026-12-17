@@ -1,10 +1,11 @@
 // 构建后压缩 dist 内的 jpg/webp（只动构建产物，不碰 public 原图）；
 // 压缩后不更小则保留原文件。png 跳过（多为图标/截图，避免画质风险）。
-import { readdir, readFile, writeFile, stat } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { join, extname } from "node:path";
 import sharp from "sharp";
 
-const root = new URL("../dist", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../dist/", import.meta.url));
 let before = 0, after = 0, count = 0;
 async function walk(dir) {
 	for (const e of await readdir(dir, { withFileTypes: true })) {

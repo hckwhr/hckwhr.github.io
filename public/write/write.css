@@ -1,0 +1,20 @@
+* { box-sizing: border-box }
+body { margin:0; background:#091729; color:#edf6ff; font:16px/1.6 system-ui,sans-serif; color-scheme:dark }
+main { margin:auto; width:min(94%,690px); padding:22px 4px 75px }
+header,.grid,.pair { display:flex; gap:12px; justify-content:space-between }
+h1 { margin:26px 0 0; font-size:30px }
+h2 { margin:0 0 12px; font-size:21px }
+section { background:#12263c; border:1px solid #29445d; padding:clamp(14px,4vw,26px); margin:20px 0; border-radius:20px }
+p,details { color:#bdd0e1; font-size:14px; margin:10px 0 }
+a,summary { color:#92d7ff; text-decoration:none; cursor:pointer }
+.grid,.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+button,.button,.grid a,input,textarea,select { display:block; width:100%; border:1px solid #36546e; color:inherit; background:#0c1d31; font:inherit; padding:11px; border-radius:12px; margin:5px 0 }
+button,.button,.grid a { cursor:pointer; text-align:center; background:#1a3956 }
+.grid a { margin:0; padding-inline:4px; align-content:center }
+label { display:block; margin:10px 0 0; min-width:0 }
+textarea { resize:vertical }
+.primary,.grid .primary { background:#8ed7ff; color:#07223b; font-weight:700 }
+.folder { display:block; text-align:center; margin-top:12px }
+#output { font:14px/1.6 monospace }
+#clear { margin-top:14px; background:transparent; color:#aec4dc; font-size:14px }
+@media (max-width:370px) { .pair { grid-template-columns:1fr; gap:0 } }
