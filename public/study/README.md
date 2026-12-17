@@ -14,6 +14,7 @@
 | 大物下 | 4 | 105 KB | [ZIP](physics2.zip) |
 | 大物实验 | 2 | 38.84 MB | [ZIP](https://github.com/hckwhr/hckwhr.github.io/releases/download/study-20261216/physicslab.zip) |
 | 工程概论 | 3 | 24.94 MB | [ZIP](https://github.com/hckwhr/hckwhr.github.io/releases/download/study-20261216/engineering-course.zip) |
+| 微机原理 | 88 | 223.49 MB | [ZIP](https://github.com/hckwhr/hckwhr.github.io/releases/download/study-20261216/microprocessor-course.zip) |
 | 数字信号处理 | 20 | 18.71 MB | [ZIP](https://github.com/hckwhr/hckwhr.github.io/releases/download/study-20261216/dsp-course.zip) |
 | 数电 | 2 | 28.34 MB | [ZIP](https://github.com/hckwhr/hckwhr.github.io/releases/download/study-20261216/digital.zip) |
 | 概率论 | 3 | 1.24 MB | [ZIP](probability.zip) |
@@ -21,5 +22,6 @@
 | 电磁场与电磁波 | 32 | 14.5 MB | [ZIP](https://github.com/hckwhr/hckwhr.github.io/releases/download/study-20261216/fields.zip) |
 | 电路 | 6 | 59.07 MB | [ZIP](https://github.com/hckwhr/hckwhr.github.io/releases/download/study-20261216/circuits-course.zip) |
 | 计算机组成原理 | 2 | 11.24 MB | [ZIP](https://github.com/hckwhr/hckwhr.github.io/releases/download/study-20261216/computer-course.zip) |
+| 通信原理 | 144 | 354.33 MB | [ZIP](https://github.com/hckwhr/hckwhr.github.io/releases/download/study-20261216/communication-course.zip) |
 | 马原 | 8 | 120 KB | [ZIP](marx.zip) |
 | 高频电子线路 | 12 | 46.71 MB | [ZIP](https://github.com/hckwhr/hckwhr.github.io/releases/download/study-20261216/rf.zip) |
