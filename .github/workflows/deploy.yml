@@ -1,14 +1,15 @@
 name: Deploy to GitHub Pages
 
-# astro-firefly 分支：补齐原素材 + 构建验证（不部署）
-# main 分支：补齐原素材 + 构建 + 部署到 GitHub Pages
+# astro-firefly 分支：构建验证（不部署）
+# main 分支：构建 + 部署到 GitHub Pages
+# 原素材/项目/学习资料已直接存放在 public/ 下，不再从旧站根目录拷贝
 on:
   push:
     branches: [main, astro-firefly]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -22,23 +23,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
-      # 把旧站根目录的原素材/项目/学习资料补齐到 public/ 对应位置（原样拷贝，不改图）
-      - name: Copy legacy assets into public/
-        run: |
-          set -e
-          mkdir -p public/assets/covers public/assets/scenes public/assets/twilight \
-                   public/gallery/projects public/gallery/twilight
-          cp assets/avatar.webp public/assets/avatar.webp
-          cp assets/chip.webp assets/instrument.webp public/assets/covers/
-          cp assets/chip.webp assets/instrument.webp public/gallery/projects/
-          cp assets/aurora.webp assets/moon.webp assets/spectrum.webp \
-             assets/summer.webp assets/twilight.webp public/assets/scenes/
-          cp assets/twilight/*.jpg public/assets/twilight/
-          cp assets/twilight/*.jpg public/gallery/twilight/
-          rm -rf public/projects public/study
-          cp -r projects public/projects
-          cp -r study public/study
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -57,18 +41,6 @@ jobs:
 
       - name: Build site
         run: pnpm run build
-
-      - name: Commit bootstrapped files
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets public/gallery public/projects public/study
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-          else
-            git commit -m "chore: bootstrap original assets/projects/study from legacy site [skip ci]"
-            git push origin HEAD:${{ github.ref_name }}
-          fi
 
       - name: Create .nojekyll file
         run: touch dist/.nojekyll
