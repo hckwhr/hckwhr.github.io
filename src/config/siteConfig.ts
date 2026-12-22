@@ -99,6 +99,16 @@ export const siteConfig: SiteConfig = {
 			// 可选，图标大小
 			// sizes: "32x32",
 		},
+		{
+			// 由头像 public/assets/avatar.webp 生成，兜底不支持 SVG 图标的浏览器
+			src: "/favicon.ico",
+			sizes: "16x16 32x32 48x48 64x64",
+		},
+		{
+			// PNG 图标：同时用作 apple-touch-icon 与 manifest 图标
+			src: "/icon-192.png",
+			sizes: "192x192",
+		},
 	],
 
 	// 导航栏配置
