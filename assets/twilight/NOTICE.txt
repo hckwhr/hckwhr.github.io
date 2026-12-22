@@ -1,3 +1,0 @@
-Twilight by Spr_Aachen. Wallpaper set and visual effects adapted from
-https://github.com/yzsnow/yzsnow.github.io/tree/6df598fbf320eac2f11786d934305c3e537ddbb5
-Original files under public/assets/images. See LICENSE.txt for the theme license.
