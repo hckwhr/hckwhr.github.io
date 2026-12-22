@@ -1,0 +1,30 @@
+name: One-time legacy cleanup
+
+on:
+  push:
+    branches: [maintenance/repo-cleanup]
+    paths: [.github/workflows/cleanup-legacy.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: maintenance/repo-cleanup
+
+      - name: Remove legacy site files
+        run: |
+          rm -rf app.js assets atom.xml explore.js feeds.mjs index.html \
+                 liquid.js posts.js projects radio.js rss.xml sitemap.xml \
+                 studio.css study style.css twilight.css vendor wallpaper.js \
+                 .github/workflows/cleanup-legacy.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: remove legacy site files and duplicates"
+          git push origin HEAD:maintenance/repo-cleanup
