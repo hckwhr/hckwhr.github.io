@@ -484,6 +484,61 @@ Claude Code、Codex 这类工具都在输入框里支持斜杠指令：输入 `/
 
 最后提醒一句，代理只用于访问开发工具和查阅开源资料，遵守国家法律法规和学校网络管理规定。
 
+## Skill 与 MCP：给 Agent 加技能和工具
+
+用熟 Agent 之后你会遇到两个词：Skill 和 MCP。它们是给 Agent 扩展能力的两种方式，先分清再装，别一上来全堆上。
+
+### Skill 是什么：可复用的操作手册
+
+Skill（技能）是给 Agent 的一份可复用操作手册，解决「每次都要重复交代流程」的问题。比如你每次让 AI 写实验报告都要交代格式、每次提交代码都要交代检查清单，把这些写成一个 Skill，以后一句话就能按老规矩办。
+
+它和普通提示词的区别：提示词是一次性的，说完就忘；Skill 是存成文件的，长期有效，还能带脚本和参考资料。常见形态是一个文件夹，里面必须有 `SKILL.md`（开头写名称和「什么时候用它」，正文写步骤），可选带 `scripts/` 脚本和 `references/` 参考文件。Claude Code 和 Codex 都支持这套开放格式，Agent 平时只看名称和简介，任务对上了才加载全文，所以装几个不怎么占上下文；也可以手动调用，Claude Code 里用 `/技能名`，Codex 里用 `$技能名` 或 `/skills` 选（以工具内 `/help` 为准）。
+
+### MCP 是什么：给 Agent 接外部工具的插口
+
+MCP 全称 Model Context Protocol（模型上下文协议），是给 Agent 接外部工具和数据源的标准接口，你可以把它理解成 USB 接口：工具只要做成 MCP 服务（MCP Server），支持 MCP 的 Agent 就能插上用，比如读本地文件、查数据库、操作浏览器、调用 GitHub。
+
+一句话区分两者：**Skill 是说明书，教 Agent 怎么做事；MCP 是工具插口，给 Agent 新的手和眼睛。** 两者可以配合：Skill 里写流程，流程中调用 MCP 提供的工具。
+
+### 怎么在 GitHub 上搜索
+
+打开 GitHub 搜索框，常用关键词：找 Skill 搜 `claude skill`、`agent skills`，或直接搜文件名 `SKILL.md`；找 MCP 搜 `mcp server`，加上你想要的功能，如 `github mcp server`。也可以按 topic 标签浏览，如 `mcp`、`agent-skills`。
+
+挑项目看四样：星标数和最近更新时间（太久没更新的慎用）、README 是否写清安装和使用方法、有没有许可证（LICENSE）、是不是官方或知名组织出品。优先官方和高星项目，新生先装一两个练手，不要贪多。
+
+### 怎么安装
+
+**装 Skill**：把技能文件夹放到工具的 skills 目录即可。Claude Code 个人技能放 `~/.claude/skills/<技能名>/SKILL.md`（所有项目可用），项目技能放仓库里的 `.claude/skills/`；Codex 个人技能放 `~/.agents/skills/`，项目技能放仓库里的 `.agents/skills/`。注意是「一个技能一个文件夹」，不要把 `SKILL.md` 散放在 skills 目录下。放好后新开会话，手动调用一次或给一个对口的任务，看它是否按手册执行，就能确认生效。路径随版本可能变化，以官方文档为准。
+
+**装 MCP**：本质是往工具配置里登记一个 server。Claude Code 用命令添加（在普通终端里运行，不是在会话里）：
+
+```bash
+# 本地服务（-- 后面是启动命令，照项目 README 填）
+claude mcp add <名字> -- npx -y <包名>
+# 远程服务
+claude mcp add --transport http <名字> <服务地址>
+```
+
+Codex 类似：`codex mcp add <名字> -- npx -y <包名>`，配置会写进 `~/.codex/config.toml`。有些工具用 JSON 配置，形态大致如下，命令和参数换成项目 README 给的，密钥用占位符或环境变量，不要写真实值进仓库：
+
+```json
+{
+  "mcpServers": {
+    "example": {
+      "command": "npx",
+      "args": ["-y", "<包名>"],
+      "env": { "API_KEY": "<你的密钥>" }
+    }
+  }
+}
+```
+
+装完重启工具或新开会话，Claude Code 里输 `/mcp`、终端里 `claude mcp list` 能看到它且状态正常，再让 Agent 用它做一件小事验证。不用了及时移除，Claude Code 是 `claude mcp remove <名字>`，Skill 删掉对应文件夹即可。
+
+### 安全提醒
+
+Skill 和 MCP 不是普通文档：Skill 里可能带脚本，MCP 服务是真正在你电脑上运行的程序，能读写文件、联网、调用接口。装之前先看源码和脚本在干什么，只装可信来源；不要把自己的 API Key 填给来历不明的项目；给文件类 MCP 限定目录范围，别一上来开放整个硬盘。看不懂的安装命令先让 AI 解释，不要无脑复制运行。
+
 ## Muse 注册与使用
 
 .https://ip-info.com/web-proxy
