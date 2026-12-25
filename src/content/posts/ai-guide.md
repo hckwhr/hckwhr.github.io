@@ -9,15 +9,27 @@ category: "开发工具"
 author: 红尘客
 ---
 
+## 先看这里：怎么读这篇
+
+这篇有点长，不用一口气全看完，按你的情况选一条路线：
+
+- **只想最快用上 AI（约半小时）**：先看「如何使用梯子」和「导入订阅」把网络打通，再看「如何下载 ChatGPT 和 Codex」装客户端，想写代码再接着看「如何使用中转与 CC Switch」。Agent 那一节可以等工具跑起来之后再回来看。
+- **想系统学（约一到两个晚上）**：从头往下看，顺序就是网络 → 客户端与 CLI → 中转站配置 → Claude Code → Agent 概念与选型 → 国内 AI 与 GitHub 注册，最后文末那节心态建议别跳过。
+- **完全不想折腾网络**：直接跳到「国内 AI 使用」和 Agent 一节里的零门槛路线，国产模型不用代理也能跑起来。
+
+各部分适合谁：一、二部分解决网络问题，所有人都要过；中间几部分是装工具、配中转站，想用国外模型写代码的人看；Agent 一节讲概念和选型，装好工具之后看效果最好；GitHub 注册一节没账号的先看，有账号可跳过。
+
+> 时效说明：本文更新于 2026 年 12 月。工具界面、价格和服务可用性变化很快，文中截图和价格只作参考，以各服务官方页面为准。文中部分服务商链接带我的邀请码，你通过它注册我会有少量抽成，不影响你的价格，介意的话直接去官网注册也一样。
+
 ## 如何使用梯子
 
-### clash
+### Clash 安装
 
 https://clash.download/ 
 
 这是clash的下载链接 根据你电脑类型选下载哪个版本 
 
-![配图1](/assets/posts/ai-guide/img-000.png)
+![Clash 下载页，按电脑系统选版本](/assets/posts/ai-guide/img-000.png)
 
 不要下载clash for windows
 
@@ -35,15 +47,17 @@ https://clash.download/
 
 安装完后页面是
 
-![配图4](/assets/posts/ai-guide/img-003.png)
+![Clash 安装后的主界面](/assets/posts/ai-guide/img-003.png)
 
-然后建议打开![配图5](/assets/posts/ai-guide/img-004.png)
+然后建议打开![打开系统代理并选规则模式](/assets/posts/ai-guide/img-004.png)
 
 系统代理和规则模式 
 
 以及最重要的
 
-![配图6](/assets/posts/ai-guide/img-005.png)
+![TUN 模式开关，必须打开](/assets/posts/ai-guide/img-005.png)
+
+*图注：TUN 模式开关在主界面，打开后终端和命令行工具也能走代理。*
 
 这是TUN模式 必须打开
 
@@ -51,7 +65,7 @@ https://clash.download/
 
 特殊情况下开全局
 
-![配图7](/assets/posts/ai-guide/img-006.png)
+![全局模式位置，特殊情况才开](/assets/posts/ai-guide/img-006.png)
 
 全局模式就是不管是国内国外网站阅览都使用梯子国外IP
 
@@ -71,11 +85,11 @@ https://clash.download/
 
 
 
-## 上面只是clash教程 下面是如何导入梯子
+## 导入订阅：把梯子用起来
 
 我只做以下推荐的梯子
 
-### 云边AI
+### 云边 AI
 
 [AI云边](https://www.claudeborder.info/#/dashboard)
 
@@ -95,7 +109,9 @@ https://kKY33m.claudeborder.de:8443/api/v1/client/86be99e3ef3c41e874123c974d35fd
 
 把这个链接输入到
 
-![配图9](/assets/posts/ai-guide/img-008.png)
+![把订阅链接粘贴到导入框](/assets/posts/ai-guide/img-008.png)
+
+*图注：把订阅链接整段粘贴进导入框，再点导入。*
 
 然后点击导入就好
 
@@ -119,19 +135,19 @@ https://kKY33m.claudeborder.de:8443/api/v1/client/86be99e3ef3c41e874123c974d35fd
 
 下个月就不能用了
 
-## 如何下载chatgpt和codex
+## 如何下载 ChatGPT 和 Codex
 
 ### 客户端安装
 
 直接在微软商店里面搜索安装就行
 
-![配图11](/assets/posts/ai-guide/img-010.png)
+![微软商店搜索 ChatGPT](/assets/posts/ai-guide/img-010.png)
 
 去里面搜索chatgpt就行
 
 ![配图12](/assets/posts/ai-guide/img-011.png)
 
-### 如何安装cli
+### 如何安装 CLI
 
 CLI是什么意思 即使用命令行中进行操作
 
@@ -139,7 +155,7 @@ CLI是什么意思 即使用命令行中进行操作
 
 例如这种 在黑色运行框中运行
 
-### 前置条件以及在电脑安装教程
+### 前置条件与电脑安装教程
 
 打开「Windows PowerShell」。先从 [Git for Windows](https://git-scm.com/install/windows) 安装 Git，安装后重新打开终端。
 
@@ -147,7 +163,7 @@ CLI是什么意思 即使用命令行中进行操作
 
 先按键盘win+r
 
-![配图14](/assets/posts/ai-guide/img-013.png)
+![Win+R 输入 powershell 打开终端](/assets/posts/ai-guide/img-013.png)
 
 然后输入powershell
 
@@ -203,9 +219,9 @@ codex --version
 
 ![配图16](/assets/posts/ai-guide/img-015.png)
 
-两个站长我都认识 而且我没有打广告
+两个站长我都认识 而且我没有收广告费
 
-充值建议用我的推广链接（互利共赢一下 我有点抽成）
+充值建议用我的推广链接（说明一下：下面两个链接带我的邀请码，你通过它注册充值，我会有少量抽成，你的价格不受影响；介意的话去官网直接注册也一样。互利共赢一下）
 
 https://apiyouyu.com/sign-up?aff=sD7f 
 
@@ -215,9 +231,9 @@ https://www.micuapi.ai/sign-up?aff=iibx
 
 这是米醋的
 
-## 如何使用中转 以及ccswitch
+## 如何使用中转与 CC Switch
 
-在你已经按我教程的情况下可以使用梯子后一定能打开Github
+在你已经按我教程的情况下可以使用梯子后一定能打开Github（还没 GitHub 账号的，先跳到文末「如何注册使用 GitHub」一节注册好再回来）
 
 那就打开以下这个链接
 
@@ -233,11 +249,13 @@ https://www.micuapi.ai/sign-up?aff=iibx
 
 然后返回中转站的网站 我这里以有🐟为例
 
-![配图17](/assets/posts/ai-guide/img-016.png)
+![在中转站点击创建 API 密钥](/assets/posts/ai-guide/img-016.png)
+
+*图注：在中转站控制台找到创建 API 密钥的入口。*
 
 点击创建API密钥
 
-![配图18](/assets/posts/ai-guide/img-017.png)
+![选择 OpenAI 分组](/assets/posts/ai-guide/img-017.png)
 
 选择openai
 
@@ -247,11 +265,11 @@ https://www.micuapi.ai/sign-up?aff=iibx
 
 然后点击
 
-![配图20](/assets/posts/ai-guide/img-019.png)
+![确认配置后点击创建](/assets/posts/ai-guide/img-019.png)
 
 创建
 
-然后![配图21](/assets/posts/ai-guide/img-020.png)
+然后![选择导入到 CC Switch](/assets/posts/ai-guide/img-020.png)
 
 选择ccswitch
 
@@ -261,11 +279,13 @@ https://www.micuapi.ai/sign-up?aff=iibx
 
 然后打开ccswitch
 
-![配图23](/assets/posts/ai-guide/img-022.png)![配图24](/assets/posts/ai-guide/img-023.png)
+![CC Switch 导入界面](/assets/posts/ai-guide/img-022.png)![配图24](/assets/posts/ai-guide/img-023.png)
 
 点击导入就好了
 
-![配图25](/assets/posts/ai-guide/img-024.png)
+![导入成功后在 CC Switch 里看到的配置](/assets/posts/ai-guide/img-024.png)
+
+*图注：导入成功后，CC Switch 列表里能看到刚才的配置，启用它即可。*
 
 在这里就能看到你刚才导入的
 
@@ -279,21 +299,21 @@ win+r
 
 然后输入codex
 
-![配图26](/assets/posts/ai-guide/img-025.png)
+![在 PowerShell 输入 codex](/assets/posts/ai-guide/img-025.png)
 
 按下回车
 
-![配图27](/assets/posts/ai-guide/img-026.png)
+![Codex CLI 运行起来的样子](/assets/posts/ai-guide/img-026.png)
 
 至此你成功使用上了gpt的cli端
 
 如果你在这个状态下打开chatgpt的客户端
 
-![配图28](/assets/posts/ai-guide/img-027.png)
+![ChatGPT 客户端显示中转名称](/assets/posts/ai-guide/img-027.png)
 
 这里也会显示是中转名称
 
-## 如何安装并使用claude code
+## 如何安装并使用 Claude Code
 
 环境配置是一致的
 
@@ -319,7 +339,7 @@ claude --version
 
 claude code就是代码写的好 但是很贵 非常贵
 
-### 全部教程
+### 完整教程链接
 
 [简易模式 · 从这里开始 | micuapi](https://docs.micuapi.ai/)
 
@@ -464,7 +484,7 @@ Claude Code、Codex 这类工具都在输入框里支持斜杠指令：输入 `/
 
 最后提醒一句，代理只用于访问开发工具和查阅开源资料，遵守国家法律法规和学校网络管理规定。
 
-## muse注册以及使用
+## Muse 注册与使用
 
 .https://ip-info.com/web-proxy
 
@@ -480,9 +500,9 @@ Claude Code、Codex 这类工具都在输入框里支持斜杠指令：输入 `/
 
 然后注册用自己QQ邮箱就行
 
-## 国内AI使用
+## 国内 AI 使用
 
-### deep seek
+### DeepSeek
 
 [DeepSeek | 下载 DeepSeek](https://www.deepseek.com/download/)
 
@@ -492,7 +512,7 @@ Claude Code、Codex 这类工具都在输入框里支持斜杠指令：输入 `/
 
 只以deepseek为例 其他的国模AI都不太行
 
-## 如何注册使用github
+## 如何注册使用 GitHub
 
 **注册步骤**
 
